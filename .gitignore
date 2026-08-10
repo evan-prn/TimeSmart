@@ -1,0 +1,23 @@
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+.idea/
+
+# Résultats de tests
+[Tt]est[Rr]esult*/
+*.trx
+
+# Bases de données locales (SQLite stocké dans %LocalAppData%, pas dans le repo, mais au cas où)
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets locaux
+*.env
+appsettings.*.local.json
