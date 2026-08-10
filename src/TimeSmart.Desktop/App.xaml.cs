@@ -17,6 +17,10 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        // Sans ce handler, une exception non gérée sur le thread UI (ex: dans un "async void"
+        // d'un gestionnaire d'événement) ferme l'application sans aucun message.
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+
         var appDataFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "TimeSmart");
@@ -47,5 +51,15 @@ public partial class App : System.Windows.Application
     {
         _host?.Dispose();
         base.OnExit(e);
+    }
+
+    private void OnDispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+    {
+        MessageBox.Show(
+            $"Une erreur est survenue et a été ignorée :\n\n{e.Exception.Message}",
+            "TimeSmart",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
+        e.Handled = true;
     }
 }

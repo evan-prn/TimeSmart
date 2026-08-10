@@ -17,7 +17,12 @@ public sealed class TimeEntryRepository : ITimeEntryRepository
         => _dbContext.TimeEntries.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 
     public async Task<IReadOnlyList<TimeEntry>> GetAllAsync(CancellationToken cancellationToken = default)
-        => await _dbContext.TimeEntries.OrderByDescending(e => e.StartedAt).ToListAsync(cancellationToken);
+    {
+        // Tri fait côté client : le fournisseur SQLite d'EF Core ne sait pas traduire un
+        // ORDER BY sur un DateTimeOffset en SQL (NotSupportedException).
+        var entries = await _dbContext.TimeEntries.ToListAsync(cancellationToken);
+        return entries.OrderByDescending(e => e.StartedAt).ToList();
+    }
 
     public async Task AddAsync(TimeEntry entry, CancellationToken cancellationToken = default)
     {
