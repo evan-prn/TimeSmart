@@ -4,30 +4,242 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TimeSmart.Desktop"
+        xmlns:viewModels="clr-namespace:TimeSmart.Desktop.ViewModels"
+        xmlns:views="clr-namespace:TimeSmart.Desktop.Views"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
-        Title="TimeSmart" Height="450" Width="700">
-    <Grid Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+        Title="TimeSmart" Height="970" Width="1520" MinWidth="1100" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI"
+        TextElement.Foreground="{StaticResource TextPrimaryBrush}"
+        Background="{StaticResource PageBackgroundBrush}"
+        d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
+        x:Name="RootWindow">
 
-        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,12">
-            <TextBox x:Name="DescriptionTextBox" Width="320" Margin="0,0,8,0"
-                     ToolTip="Description de la session" />
-            <Button x:Name="StartButton" Content="Démarrer" Width="90" Margin="0,0,8,0"
-                    Click="StartButton_Click" />
-            <Button x:Name="StopButton" Content="Arrêter" Width="90" Click="StopButton_Click" />
-        </StackPanel>
+    <materialDesign:DialogHost Identifier="RootDialog"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <Grid>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="248" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="380" />
+                </Grid.ColumnDefinitions>
 
-        <ListView x:Name="EntriesListView" Grid.Row="1">
-            <ListView.View>
-                <GridView>
-                    <GridViewColumn Header="Description" DisplayMemberBinding="{Binding Description}" Width="300" />
-                    <GridViewColumn Header="Début" DisplayMemberBinding="{Binding StartedAt}" Width="160" />
-                    <GridViewColumn Header="Durée" DisplayMemberBinding="{Binding Duration}" Width="120" />
-                </GridView>
-            </ListView.View>
-        </ListView>
-    </Grid>
+                <views:SidebarView Grid.Column="0" DataContext="{Binding Sidebar}" />
+
+                <!-- Contenu principal -->
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="28,24,28,28">
+
+                        <!-- En-tête -->
+                        <Grid Margin="0,0,0,16">
+                            <StackPanel HorizontalAlignment="Left">
+                                <TextBlock FontSize="27" FontWeight="Bold">
+                                    <Run Text="Bonjour, " />
+                                    <Run Text="{Binding Sidebar.FirstName, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="Voici un aperçu de vos heures de travail." FontSize="14.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,5,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <Button Style="{StaticResource TimeSmartOutlineButtonStyle}" Height="38" Padding="12,0" Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Rechercher" FontSize="13" />
+                                        <Border Background="{StaticResource KbdBadgeBackgroundBrush}" CornerRadius="5"
+                                                Padding="5,2" Margin="8,0,0,0">
+                                            <TextBlock Text="⌘K" FontFamily="Cascadia Code" FontSize="11"
+                                                       Foreground="{StaticResource KbdBadgeForegroundBrush}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="+ Saisir la journée" Command="{Binding SelectTodayCommand}"
+                                        Style="{StaticResource TimeSmartPrimaryButtonStyle}" Height="38" Padding="16,0" FontSize="13.5" />
+                            </StackPanel>
+                        </Grid>
+
+                        <views:DashboardStatsView DataContext="{Binding Stats}" Margin="0,0,0,16" />
+
+                        <!-- Carte calendrier -->
+                        <Border Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                CornerRadius="14" Padding="18,16,18,18" Margin="0,0,0,16">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource TimeSmartOutlineButtonStyle}" Width="28" Height="28"
+                                                Command="{Binding PreviousMonthCommand}">
+                                            <materialDesign:PackIcon Kind="ChevronLeft" Width="14" Height="14" />
+                                        </Button>
+                                        <TextBlock Text="{Binding CurrentMonthLabel}" FontSize="16" FontWeight="Medium"
+                                                   VerticalAlignment="Center" Margin="8,0" MinWidth="130" TextAlignment="Center" />
+                                        <Button Style="{StaticResource TimeSmartOutlineButtonStyle}" Width="28" Height="28"
+                                                Command="{Binding NextMonthCommand}">
+                                            <materialDesign:PackIcon Kind="ChevronRight" Width="14" Height="14" />
+                                        </Button>
+                                        <Button Content="Aujourd'hui" Command="{Binding SelectTodayCommand}"
+                                                Style="{StaticResource TimeSmartTextButtonStyle}" FontSize="12.5" Height="28"
+                                                Padding="10,0" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                                            <Border Width="9" Height="9" CornerRadius="3" Background="{StaticResource OkBackgroundBrush}"
+                                                    BorderBrush="{StaticResource OkBorderBrush}" BorderThickness="1" />
+                                            <TextBlock Text="Journée complète" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                                            <Border Width="9" Height="9" CornerRadius="3" Background="{StaticResource SupBackgroundBrush}"
+                                                    BorderBrush="{StaticResource SupBorderBrush}" BorderThickness="1" />
+                                            <TextBlock Text="Heures sup." FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,14,0">
+                                            <Border Width="9" Height="9" CornerRadius="3" Background="{StaticResource DueBackgroundBrush}"
+                                                    BorderBrush="{StaticResource DueBorderBrush}" BorderThickness="1" />
+                                            <TextBlock Text="À devoir" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="9" Height="9" CornerRadius="3" Background="White"
+                                                    BorderBrush="{StaticResource NoneBorderBrush}" BorderThickness="1" />
+                                            <TextBlock Text="Aucune donnée" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,16,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="LUN" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                    <TextBlock Grid.Column="1" Text="MAR" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                    <TextBlock Grid.Column="2" Text="MER" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                    <TextBlock Grid.Column="3" Text="JEU" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                    <TextBlock Grid.Column="4" Text="VEN" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                    <TextBlock Grid.Column="5" Text="SAM" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                    <TextBlock Grid.Column="6" Text="DIM" HorizontalAlignment="Center" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextFaintBrush}" />
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding CalendarDays}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="7" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type viewModels:CalendarDayViewModel}">
+                                            <Button Margin="3" Padding="0" BorderThickness="0"
+                                                    Command="{Binding DataContext.DayClickedCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding Date}"
+                                                    IsEnabled="{Binding IsClickable}"
+                                                    Style="{StaticResource MaterialDesignFlatButton}">
+                                                <Border Height="60" CornerRadius="10" Padding="8,7"
+                                                        Background="{Binding Status, Converter={StaticResource WorkDayStatusToBrushConverter}}">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="BorderThickness" Value="1" />
+                                                            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsPlaceholder}" Value="True">
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Setter Property="BorderThickness" Value="0" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsOutOfMonth}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource OutOfMonthBackgroundBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource OutOfMonthBorderBrush}" />
+                                                                    <Setter Property="Opacity" Value="0.55" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsPendingToday}" Value="True">
+                                                                    <Setter Property="BorderThickness" Value="1.5" />
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BorderThickness" Value="2" />
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid VerticalAlignment="Top">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+                                                        <Grid Grid.Row="0">
+                                                            <TextBlock Text="{Binding DayNumber}" FontSize="12.5" HorizontalAlignment="Left">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="FontWeight" Value="Normal" />
+                                                                        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                                <Setter Property="FontWeight" Value="Bold" />
+                                                                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Right">
+                                                                <Ellipse.Style>
+                                                                    <Style TargetType="Ellipse">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsPendingToday}" Value="True">
+                                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                                <DataTrigger.EnterActions>
+                                                                                    <BeginStoryboard x:Name="PulseStoryboard">
+                                                                                        <Storyboard RepeatBehavior="Forever">
+                                                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                                                              From="1.0" To="0.25" Duration="0:0:0.8" AutoReverse="True" />
+                                                                                        </Storyboard>
+                                                                                    </BeginStoryboard>
+                                                                                </DataTrigger.EnterActions>
+                                                                                <DataTrigger.ExitActions>
+                                                                                    <StopStoryboard BeginStoryboardName="PulseStoryboard" />
+                                                                                </DataTrigger.ExitActions>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Ellipse.Style>
+                                                            </Ellipse>
+                                                        </Grid>
+                                                        <TextBlock Grid.Row="1" Text="{Binding HoursLabel}" FontFamily="Cascadia Code" FontSize="10.5"
+                                                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="0,5,0,0" HorizontalAlignment="Left" />
+                                                    </Grid>
+                                                </Border>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Solde + évolution -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="340" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <views:BalanceBreakdownView Grid.Column="0" DataContext="{Binding BalanceBreakdown}" />
+                            <views:EvolutionChartView Grid.Column="2" DataContext="{Binding WeeklyEvolution}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Le contenu réel (DayEntryPanelView) est injecté après Loaded, pas ici : les
+                     materialDesign:TimePicker qu'il contient bloquent l'appli au démarrage s'ils
+                     sont construits de façon synchrone pendant InitializeComponent, avant que la
+                     boucle de messages du Dispatcher ne tourne (voir MainWindow.xaml.cs). -->
+                <Border Grid.Column="2" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1,0,0,0">
+                    <ContentControl x:Name="DayEntryPanelHost" />
+                </Border>
+            </Grid>
+
+            <materialDesign:Snackbar MessageQueue="{Binding MessageQueue}"
+                                      Background="{StaticResource ToastBackgroundBrush}" Foreground="White"
+                                      HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                      Margin="0,0,0,24" Panel.ZIndex="100" />
+        </Grid>
+    </materialDesign:DialogHost>
 </Window>

@@ -1,0 +1,145 @@
+<UserControl x:Class="TimeSmart.Desktop.Views.EvolutionChartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewModels="clr-namespace:TimeSmart.Desktop.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:WeeklyEvolutionViewModel}">
+    <Border Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+            CornerRadius="14" Padding="18,16,18,14">
+        <StackPanel>
+            <Grid>
+                <TextBlock Text="Évolution du solde" FontSize="13.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Left" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Border CornerRadius="7" Background="White" Padding="10,4"
+                            BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                        <TextBlock Text="8 sem." FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                    </Border>
+                    <TextBlock Text="3 mois" FontSize="11.5" Foreground="{StaticResource TextFaintBrush}"
+                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <TextBlock Text="Année" FontSize="11.5" Foreground="{StaticResource TextFaintBrush}"
+                               VerticalAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="34" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Axe -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="96" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="96" />
+                        <RowDefinition Height="18" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <TextBlock Text="+10h" FontFamily="Cascadia Code" FontSize="10" Foreground="{StaticResource TextFaintBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top" />
+                        <TextBlock Text="+5h" FontFamily="Cascadia Code" FontSize="10" Foreground="{StaticResource TextFaintBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="0" FontFamily="Cascadia Code" FontSize="10" Foreground="{StaticResource TextFaintBrush}"
+                               HorizontalAlignment="Right" Margin="0,-6,0,0" />
+                    <TextBlock Grid.Row="2" Text="−5h" FontFamily="Cascadia Code" FontSize="10" Foreground="{StaticResource TextFaintBrush}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Colonnes hebdomadaires, avec les 2 lignes de grille pointillées +5h/+10h en
+                     superposition (alignées sur la même RowDefinitions que l'axe à gauche). -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="96" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="96" />
+                        <RowDefinition Height="18" />
+                    </Grid.RowDefinitions>
+
+                    <Line Grid.Row="0" VerticalAlignment="Top" X1="0" Y1="0" X2="1" Y2="0" Stretch="Fill"
+                          Stroke="{StaticResource DividerBrush}" StrokeThickness="1" StrokeDashArray="2,2" />
+                    <Line Grid.Row="0" VerticalAlignment="Center" X1="0" Y1="0" X2="1" Y2="0" Stretch="Fill"
+                          Stroke="{StaticResource DividerBrush}" StrokeThickness="1" StrokeDashArray="2,2" />
+
+                <ItemsControl Grid.Row="0" Grid.RowSpan="4" ItemsSource="{Binding Bars}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type viewModels:WeeklyEvolutionBarViewModel}">
+                            <Grid Margin="4,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="96" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="96" />
+                                    <RowDefinition Height="18" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Top" CornerRadius="7"
+                                        Padding="7,3" Margin="0,-2,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Setter Property="Background" Value="{StaticResource ChartBarPositiveCurrentBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrentWeek}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsPositive}" Value="False">
+                                                    <Setter Property="Background" Value="{StaticResource ChartBarNegativeCurrentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding BalanceLabel}" FontFamily="Cascadia Code" FontSize="10.5"
+                                               FontWeight="SemiBold" Foreground="White" />
+                                </Border>
+
+                                <Border Grid.Row="0" VerticalAlignment="Bottom" CornerRadius="3,3,1,1"
+                                        Height="{Binding PositiveBarHeight}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource ChartBarPositiveOtherBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrentWeek}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource ChartBarPositiveCurrentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+
+                                <Border Grid.Row="1" Height="2" Background="{StaticResource InputBorderBrush}" />
+
+                                <Border Grid.Row="2" VerticalAlignment="Top" CornerRadius="1,1,3,3"
+                                        Height="{Binding NegativeBarHeight}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource ChartBarNegativeOtherBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrentWeek}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource ChartBarNegativeCurrentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+
+                                <TextBlock Grid.Row="3" Text="{Binding WeekLabel}" FontSize="10.5"
+                                           Foreground="{StaticResource TextFaintBrush}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                </Grid>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

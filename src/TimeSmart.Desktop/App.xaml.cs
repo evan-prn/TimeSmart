@@ -3,6 +3,8 @@ using System.Windows;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using TimeSmart.Desktop.Services;
+using TimeSmart.Desktop.ViewModels;
 using TimeSmart.Infrastructure;
 
 namespace TimeSmart.Desktop;
@@ -31,6 +33,9 @@ public partial class App : System.Windows.Application
             .ConfigureServices(services =>
             {
                 services.AddTimeSmartInfrastructure(connectionString);
+                services.AddSingleton<IDialogService, DialogService>();
+                services.AddSingleton<INotificationService, NotificationService>();
+                services.AddSingleton<MainViewModel>();
                 services.AddSingleton<MainWindow>();
             })
             .Build();
@@ -38,7 +43,7 @@ public partial class App : System.Windows.Application
         using (var scope = _host.Services.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<TimeSmartDbContext>();
-            dbContext.Database.EnsureCreated();
+            dbContext.Database.Migrate();
         }
 
         _host.Start();

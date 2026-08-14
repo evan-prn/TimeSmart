@@ -1,0 +1,94 @@
+<UserControl x:Class="TimeSmart.Desktop.Views.BalanceBreakdownView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:viewModels="clr-namespace:TimeSmart.Desktop.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:BalanceBreakdownViewModel}">
+    <Border Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+            CornerRadius="14" Padding="18,16,18,18">
+        <StackPanel>
+            <TextBlock Text="Solde des heures" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0" VerticalAlignment="Bottom">
+                <TextBlock Text="{Binding BalanceLabel}" FontFamily="Cascadia Code" FontSize="30" FontWeight="Medium">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource BalanceNegativeBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPositive}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource BalancePositiveBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Border CornerRadius="999" Padding="9,4" Margin="10,0,0,4" VerticalAlignment="Center">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource SupBackgroundBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPositive}" Value="False">
+                                    <Setter Property="Background" Value="{StaticResource DueBackgroundBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding BalanceBadgeText}" FontSize="11.5" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource GreenValueBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPositive}" Value="False">
+                                        <Setter Property="Foreground" Value="{StaticResource GrayValueBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+
+            <Grid Height="10" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding NormalPercent, Converter={StaticResource PercentToStarLengthConverter}}" />
+                    <ColumnDefinition Width="3" />
+                    <ColumnDefinition Width="{Binding OvertimePercent, Converter={StaticResource PercentToStarLengthConverter}}" />
+                    <ColumnDefinition Width="3" />
+                    <ColumnDefinition Width="{Binding OwedPercent, Converter={StaticResource PercentToStarLengthConverter}}" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" CornerRadius="5" Background="{StaticResource DarkCardIconBackgroundBrush}" />
+                <Border Grid.Column="2" CornerRadius="5" Background="{StaticResource GreenIconForegroundBrush}" />
+                <Border Grid.Column="4" CornerRadius="5" Background="{StaticResource CardBorderBrush}" />
+            </Grid>
+
+            <StackPanel Margin="0,14,0,0">
+                <Grid Margin="0,0,0,9">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="8" Height="8" CornerRadius="3" Background="{StaticResource DarkCardIconBackgroundBrush}" />
+                        <TextBlock Text="Heures normales" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding NormalLabel}" FontFamily="Cascadia Code" FontSize="12.5"
+                               Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Right" />
+                </Grid>
+                <Grid Margin="0,0,0,9">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="8" Height="8" CornerRadius="3" Background="{StaticResource GreenIconForegroundBrush}" />
+                        <TextBlock Text="Heures supplémentaires" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding OvertimeLabel}" FontFamily="Cascadia Code" FontSize="12.5"
+                               Foreground="{StaticResource GreenValueBrush}" HorizontalAlignment="Right" />
+                </Grid>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="8" Height="8" CornerRadius="3" Background="{StaticResource CardBorderBrush}" />
+                        <TextBlock Text="Heures à devoir" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding OwedLabel}" FontFamily="Cascadia Code" FontSize="12.5"
+                               Foreground="{StaticResource GrayValueBrush}" HorizontalAlignment="Right" />
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,116 @@
+<UserControl x:Class="TimeSmart.Desktop.Views.DashboardStatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:viewModels="clr-namespace:TimeSmart.Desktop.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:DashboardStatsViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Heures travaillées -->
+        <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="14" Padding="16,15,16,14">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource StatIconBackgroundBrush}">
+                        <materialDesign:PackIcon Kind="ClockOutline" Width="14" Height="14"
+                                                  Foreground="{StaticResource TextSecondaryBrush}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Heures travaillées" FontSize="12.5" FontWeight="Medium"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding TotalWorkedLabel}" FontFamily="Cascadia Code" FontSize="26" FontWeight="Medium"
+                           Foreground="{StaticResource TextPrimaryBrush}" Margin="0,11,0,0" />
+                <TextBlock Text="{Binding TotalWorkedCaption}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,7,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Heures supplémentaires -->
+        <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="14" Padding="16,15,16,14">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource GreenIconBackgroundBrush}">
+                        <materialDesign:PackIcon Kind="TrendingUp" Width="14" Height="14"
+                                                  Foreground="{StaticResource GreenIconForegroundBrush}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Heures supplémentaires" FontSize="12.5" FontWeight="Medium"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding OvertimeLabel}" FontFamily="Cascadia Code" FontSize="26" FontWeight="Medium"
+                           Foreground="{StaticResource GreenValueBrush}" Margin="0,11,0,0" />
+                <TextBlock Text="{Binding OvertimeCaption}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,7,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Heures à devoir -->
+        <Border Grid.Column="4" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                CornerRadius="14" Padding="16,15,16,14">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource StatIconBackgroundBrush}">
+                        <materialDesign:PackIcon Kind="TrendingDown" Width="14" Height="14"
+                                                  Foreground="{StaticResource TextSecondaryBrush}"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="Heures à devoir" FontSize="12.5" FontWeight="Medium"
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="{Binding OwedLabel}" FontFamily="Cascadia Code" FontSize="26" FontWeight="Medium"
+                           Foreground="{StaticResource GrayValueBrush}" Margin="0,11,0,0" />
+                <TextBlock Text="{Binding OwedCaption}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"
+                           Margin="0,7,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Solde actuel (carte sombre) -->
+        <Border Grid.Column="6" Background="{StaticResource DarkCardBackgroundBrush}"
+                BorderBrush="{StaticResource DarkCardBorderBrush}" BorderThickness="1"
+                CornerRadius="14" Padding="16,15,16,14">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource DarkCardIconBackgroundBrush}">
+                            <materialDesign:PackIcon Kind="ScaleBalance" Width="14" Height="14" Foreground="White"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Solde actuel" FontSize="12.5" FontWeight="Medium"
+                                   Foreground="{StaticResource DarkCardTextBrush}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border HorizontalAlignment="Right" CornerRadius="999" Padding="8,3">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource BadgeNegativeBackgroundBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBalanceNonNegative}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource BadgePositiveBackgroundBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BalanceChipText}" FontSize="10.5" FontWeight="SemiBold" Foreground="White" />
+                    </Border>
+                </Grid>
+                <TextBlock Text="{Binding BalanceLabel}" FontFamily="Cascadia Code" FontSize="26" FontWeight="Medium"
+                           Foreground="White" Margin="0,11,0,0" />
+                <TextBlock Text="{Binding BalanceCaption}" FontSize="11.5" Foreground="{StaticResource DarkCardTextMutedBrush}"
+                           Margin="0,7,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

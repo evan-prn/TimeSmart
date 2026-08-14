@@ -1,43 +1,29 @@
 using System.Windows;
-using TimeSmart.Application;
-using TimeSmart.Domain;
+using TimeSmart.Desktop.ViewModels;
+using TimeSmart.Desktop.Views;
 
 namespace TimeSmart.Desktop;
 
 public partial class MainWindow : Window
 {
-    private readonly TimeTrackingService _timeTrackingService;
-    private TimeEntry? _runningEntry;
-
-    public MainWindow(TimeTrackingService timeTrackingService)
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
-        _timeTrackingService = timeTrackingService;
-        Loaded += async (_, _) => await RefreshEntriesAsync();
-    }
+        DataContext = viewModel;
 
-    private async void StartButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(DescriptionTextBox.Text))
-            return;
-
-        _runningEntry = await _timeTrackingService.StartAsync(DescriptionTextBox.Text.Trim());
-        DescriptionTextBox.Clear();
-        await RefreshEntriesAsync();
-    }
-
-    private async void StopButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_runningEntry is null)
-            return;
-
-        await _timeTrackingService.StopAsync(_runningEntry.Id);
-        _runningEntry = null;
-        await RefreshEntriesAsync();
-    }
-
-    private async Task RefreshEntriesAsync()
-    {
-        EntriesListView.ItemsSource = await _timeTrackingService.GetAllAsync();
+        // Le canvas du mockup (1520x970) suppose un écran assez grand. À 125 % d'échelle sur un
+        // écran 1080p par exemple, 970px logiques dépassent la zone de travail disponible : la
+        // fenêtre s'ouvrirait partiellement hors écran. On la limite à la zone de travail réelle,
+        // MinWidth/MinHeight restant le plancher en dessous duquel l'UI ne serait plus utilisable.
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Loaded += async (_, _) =>
+        {
+            // Construit après Loaded, pas dans le XAML statique : les materialDesign:TimePicker
+            // du panneau bloquent l'appli s'ils sont créés pendant InitializeComponent, avant que
+            // la boucle de messages du Dispatcher ne tourne.
+            DayEntryPanelHost.Content = new DayEntryPanelView { DataContext = viewModel.DayEntryPanel };
+            await viewModel.LoadedCommand.ExecuteAsync(null);
+        };
     }
 }
