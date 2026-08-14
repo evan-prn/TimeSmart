@@ -32,20 +32,28 @@ Clean architecture, quatre projets sous `src/` :
 | `TimeSmart.Domain` | Entités métier, aucune dépendance externe | — |
 | `TimeSmart.Application` | Cas d'usage, interfaces de persistance | `Domain` |
 | `TimeSmart.Infrastructure` | Implémentation EF Core / SQLite des interfaces | `Application` |
-| `TimeSmart.Desktop` | Application WPF (.NET 10, Windows), composition root | `Application`, `Infrastructure` |
+| `TimeSmart.Desktop.Avalonia` | Application Avalonia (.NET 10), composition root | `Application`, `Infrastructure` |
 
 Plus `tests/TimeSmart.Domain.Tests` (xUnit) pour la couche Domain.
 
 **Règle de dépendance stricte : `Domain` ne référence jamais rien d'autre. `Application` ne
-connaît que des interfaces, jamais EF Core ni WPF directement.** Toute nouvelle dépendance
+connaît que des interfaces, jamais EF Core ni Avalonia directement.** Toute nouvelle dépendance
 technique (base de données, réseau, système de fichiers) va dans `Infrastructure`.
+
+Le projet a d'abord été écrit en WPF, puis porté sur Avalonia pour son système de styles
+à sélecteurs, ses ombres et son interlettrage, absents ou limités en WPF. Le projet WPF a
+été supprimé une fois le portage terminé ; il reste consultable dans l'historique git.
+
+Le namespace du projet Avalonia est `TimeSmart.Desktop` et non `TimeSmart.Desktop.Avalonia` :
+ce dernier masquerait le namespace racine `Avalonia`.
 
 ## Stockage
 
 SQLite embarqué via EF Core (`Microsoft.EntityFrameworkCore.Sqlite`). Le fichier de base de
 données vit dans `%LocalAppData%\TimeSmart\timesmart.db`, jamais dans le dépôt. Le schéma est
-créé via `DbContext.Database.EnsureCreated()` au démarrage — pas encore de migrations EF Core
-formelles, à introduire si le schéma se stabilise.
+géré par des migrations EF Core, appliquées au démarrage via `Database.Migrate()`. Toute
+évolution du modèle passe par une migration :
+`dotnet ef migrations add <Nom> --project src/TimeSmart.Infrastructure --startup-project src/TimeSmart.Infrastructure`.
 
 ## Commandes
 
@@ -53,7 +61,8 @@ formelles, à introduire si le schéma se stabilise.
 |---|---|
 | Compiler toute la solution | `dotnet build` |
 | Lancer les tests | `dotnet test` |
-| Lancer l'application | `dotnet run --project src/TimeSmart.Desktop` |
+| Lancer l'application | `dotnet run --project src/TimeSmart.Desktop.Avalonia` |
+| Capturer l'interface hors écran | `dotnet run --project src/TimeSmart.Desktop.Avalonia -- --capture captures/rendu.png` |
 | Ajouter un package à un projet | `dotnet add src/<Projet>/<Projet>.csproj package <Nom>` |
 
 ## Conventions

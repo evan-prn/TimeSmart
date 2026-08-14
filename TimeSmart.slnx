@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TimeSmart.Application/TimeSmart.Application.csproj" />
-    <Project Path="src/TimeSmart.Desktop/TimeSmart.Desktop.csproj" />
+    <Project Path="src/TimeSmart.Desktop.Avalonia/TimeSmart.Desktop.Avalonia.csproj" />
     <Project Path="src/TimeSmart.Domain/TimeSmart.Domain.csproj" />
     <Project Path="src/TimeSmart.Infrastructure/TimeSmart.Infrastructure.csproj" />
   </Folder>
