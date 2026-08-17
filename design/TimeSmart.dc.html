@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin" />
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:oklch(0.945 0.006 255);font-family:Figtree,"Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased;color:oklch(0.24 0.015 255)}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+input{font:inherit;color:inherit;outline:none}
+a{color:var(--acc,oklch(0.45 0.13 250));text-decoration:none}
+a:hover{color:oklch(0.36 0.13 250)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:oklch(0.885 0.006 255);border:3px solid transparent;background-clip:padding-box;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+@keyframes tsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tsToast{0%{opacity:0;transform:translate(-50%,12px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
+@keyframes tsPulse{0%,100%{opacity:1}50%{opacity:.3}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div style="position:relative;flex:none;width:1520px;height:970px;display:flex;background:#fff;border-radius:16px;overflow:hidden;border:1px solid oklch(0.885 0.006 255);box-shadow:0 40px 90px -50px oklch(0.25 0.03 255 / 0.45), 0 2px 6px oklch(0.25 0.03 255 / 0.06)">
+
+    <aside style="width:248px;flex:none;display:flex;flex-direction:column;background:oklch(0.978 0.003 255);border-right:1px solid oklch(0.925 0.005 255)">
+      <div style="height:40px;display:flex;align-items:center;gap:8px;padding:0 16px">
+        <span style="width:11px;height:11px;border-radius:50%;background:oklch(0.87 0.005 255)"></span>
+        <span style="width:11px;height:11px;border-radius:50%;background:oklch(0.87 0.005 255)"></span>
+        <span style="width:11px;height:11px;border-radius:50%;background:oklch(0.87 0.005 255)"></span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;padding:4px 16px 18px">
+        <div style="position:relative;width:32px;height:32px;border-radius:10px;background:var(--acc,oklch(0.45 0.13 250));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px -8px oklch(0.45 0.13 250 / 0.9)">
+          <span style="width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;display:block"></span>
+          <span style="position:absolute;left:15.2px;top:10px;width:1.6px;height:6px;border-radius:1px;background:#fff"></span>
+          <span style="position:absolute;left:16px;top:15.4px;width:5px;height:1.6px;border-radius:1px;background:#fff"></span>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <span style="font-size:15.5px;font-weight:700;letter-spacing:-0.3px">TimeSmart</span>
+          <span style="font-size:11px;color:oklch(0.65 0.01 255);margin-top:1px">Suivi des heures</span>
+        </div>
+      </div>
+
+      <div style="padding:0 16px 8px;font-size:10.5px;font-weight:600;letter-spacing:0.09em;color:oklch(0.68 0.01 255)">NAVIGATION</div>
+      <nav style="display:flex;flex-direction:column;gap:2px;padding:0 12px">
+        <button type="button" onClick="{{ goDash }}" style="{{ navStyle.dash }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="flex:none"><rect x="1.5" y="1.5" width="5.6" height="6.8" rx="1.6"></rect><rect x="8.9" y="1.5" width="5.6" height="4.2" rx="1.6"></rect><rect x="1.5" y="10.1" width="5.6" height="4.2" rx="1.6"></rect><rect x="8.9" y="7.5" width="5.6" height="6.8" rx="1.6"></rect></svg>
+          <span>Tableau de bord</span>
+        </button>
+        <button type="button" onClick="{{ goCal }}" style="{{ navStyle.cal }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><rect x="1.9" y="3.2" width="12.2" height="11" rx="2.4"></rect><path d="M1.9 6.6h12.2"></path><path d="M5.2 1.8v2.6M10.8 1.8v2.6" stroke-linecap="round"></path></svg>
+          <span>Calendrier</span>
+        </button>
+        <button type="button" onClick="{{ goHist }}" style="{{ navStyle.hist }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="flex:none"><circle cx="2.6" cy="3.6" r="1.3"></circle><rect x="5.6" y="2.9" width="8.8" height="1.5" rx="0.75"></rect><circle cx="2.6" cy="8" r="1.3"></circle><rect x="5.6" y="7.25" width="8.8" height="1.5" rx="0.75"></rect><circle cx="2.6" cy="12.4" r="1.3"></circle><rect x="5.6" y="11.65" width="8.8" height="1.5" rx="0.75"></rect></svg>
+          <span>Historique</span>
+        </button>
+        <button type="button" onClick="{{ goStats }}" style="{{ navStyle.stats }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="flex:none"><rect x="1.6" y="8.6" width="3.4" height="5.8" rx="1.3"></rect><rect x="6.3" y="4.4" width="3.4" height="10" rx="1.3"></rect><rect x="11" y="1.6" width="3.4" height="12.8" rx="1.3"></rect></svg>
+          <span>Statistiques</span>
+        </button>
+        <button type="button" onClick="{{ goSet }}" style="{{ navStyle.set }}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><path d="M1.8 5.2h12.4M1.8 10.8h12.4" stroke-linecap="round"></path><circle cx="10.2" cy="5.2" r="2.1" fill="#fff"></circle><circle cx="5.4" cy="10.8" r="2.1" fill="#fff"></circle></svg>
+          <span>Paramètres</span>
+        </button>
+      </nav>
+
+      <div style="margin-top:auto;padding:16px">
+        <div style="background:#fff;border:1px solid oklch(0.925 0.005 255);border-radius:12px;padding:12px 13px">
+          <div style="display:flex;align-items:baseline;justify-content:space-between">
+            <span style="font-size:11.5px;color:oklch(0.55 0.012 255);font-weight:500">Semaine 33</span>
+            <span style="font-size:11px;color:oklch(0.68 0.01 255)">81 %</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px">
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:17px;font-weight:500;letter-spacing:-0.4px">28h 20</span>
+            <span style="font-size:11.5px;color:oklch(0.68 0.01 255)">/ 35h</span>
+          </div>
+          <div style="height:5px;border-radius:3px;background:oklch(0.925 0.005 255);margin-top:9px;overflow:hidden">
+            <div style="width:81%;height:100%;border-radius:3px;background:var(--acc,oklch(0.45 0.13 250))"></div>
+          </div>
+          <div style="font-size:11px;color:oklch(0.68 0.01 255);margin-top:8px">Il reste 6h 40 cette semaine</div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid oklch(0.925 0.005 255);padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;flex:none;border-radius:10px;background:oklch(0.93 0.025 255);color:var(--acc,oklch(0.45 0.13 250));display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;letter-spacing:0.3px">{{ initiales }}</div>
+        <div style="display:flex;flex-direction:column;min-width:0;flex:1">
+          <span style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ nomComplet }}</span>
+          <span style="font-size:11.5px;color:oklch(0.68 0.01 255)">Contrat 35 h / semaine</span>
+        </div>
+        <button type="button" onClick="{{ ouvrirParam }}" style="{{ dotsStyle }}" style-hover="background:oklch(0.93 0.005 255)">···</button>
+      </div>
+    </aside>
+
+    <main style="flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden">
+      <div style="flex:1;overflow-y:auto;padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px">
+
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px">
+          <div>
+            <h1 style="margin:0;font-size:27px;font-weight:700;letter-spacing:-0.7px">Bonjour, {{ prenom }}</h1>
+            <p style="margin:5px 0 0;font-size:14.5px;color:oklch(0.55 0.012 255)">Voici un aperçu de vos heures de travail.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex:none">
+            <button type="button" style="height:38px;padding:0 12px;border-radius:10px;border:1px solid oklch(0.915 0.005 255);background:#fff;color:oklch(0.55 0.012 255);font-size:13px;display:flex;align-items:center;gap:8px" style-hover="border-color:oklch(0.86 0.006 255);color:oklch(0.35 0.012 255)">
+              <span>Rechercher</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;padding:2px 5px;border-radius:5px;background:oklch(0.96 0.004 255);color:oklch(0.62 0.01 255)">⌘K</span>
+            </button>
+            <button type="button" onClick="{{ selToday }}" style="height:38px;padding:0 16px 0 13px;border-radius:10px;background:var(--acc,oklch(0.45 0.13 250));color:#fff;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 8px 18px -10px oklch(0.45 0.13 250 / 0.9)" style-hover="background:oklch(0.38 0.13 250)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="6" y="1.4" width="2" height="11.2" rx="1"></rect><rect x="1.4" y="6" width="11.2" height="2" rx="1"></rect></svg>
+              <span>Saisir la journée</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+          <div style="background:#fff;border:1px solid oklch(0.915 0.005 255);border-radius:14px;padding:15px 16px 14px;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.04)">
+            <div style="display:flex;align-items:center;gap:9px">
+              <span style="width:26px;height:26px;border-radius:8px;background:oklch(0.955 0.004 255);display:flex;align-items:center;justify-content:center">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="oklch(0.48 0.012 255)" stroke-width="1.5"><circle cx="7" cy="7" r="5.4"></circle><path d="M7 4.1V7l2.2 1.5" stroke-linecap="round"></path></svg>
+              </span>
+              <span style="font-size:12.5px;font-weight:500;color:oklch(0.55 0.012 255)">Heures travaillées</span>
+            </div>
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:26px;font-weight:500;letter-spacing:-1px;margin-top:11px">128h 30</div>
+            <div style="font-size:11.5px;color:oklch(0.65 0.01 255);margin-top:7px">Depuis le 1<sup>er</sup> août · 18 jours saisis</div>
+          </div>
+
+          <div style="background:#fff;border:1px solid oklch(0.915 0.005 255);border-radius:14px;padding:15px 16px 14px;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.04)">
+            <div style="display:flex;align-items:center;gap:9px">
+              <span style="width:26px;height:26px;border-radius:8px;background:oklch(0.955 0.035 155);display:flex;align-items:center;justify-content:center">
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="oklch(0.52 0.11 155)"><path d="M7 2.6l4.6 5.2H2.4z"></path><rect x="5.8" y="7.6" width="2.4" height="3.9" rx="1"></rect></svg>
+              </span>
+              <span style="font-size:12.5px;font-weight:500;color:oklch(0.55 0.012 255)">Heures supplémentaires</span>
+            </div>
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:26px;font-weight:500;letter-spacing:-1px;margin-top:11px;color:oklch(0.50 0.11 155)">+12h 45</div>
+            <div style="font-size:11.5px;color:oklch(0.65 0.01 255);margin-top:7px"><span style="color:oklch(0.50 0.11 155);font-weight:600">+2h 10</span> vs semaine dernière</div>
+          </div>
+
+          <div style="background:#fff;border:1px solid oklch(0.915 0.005 255);border-radius:14px;padding:15px 16px 14px;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.04)">
+            <div style="display:flex;align-items:center;gap:9px">
+              <span style="width:26px;height:26px;border-radius:8px;background:oklch(0.955 0.004 255);display:flex;align-items:center;justify-content:center">
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="oklch(0.62 0.01 255)"><path d="M7 11.4L2.4 6.2h9.2z"></path><rect x="5.8" y="2.5" width="2.4" height="3.9" rx="1"></rect></svg>
+              </span>
+              <span style="font-size:12.5px;font-weight:500;color:oklch(0.55 0.012 255)">Heures à devoir</span>
+            </div>
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:26px;font-weight:500;letter-spacing:-1px;margin-top:11px;color:oklch(0.52 0.008 255)">−03h 15</div>
+            <div style="font-size:11.5px;color:oklch(0.65 0.01 255);margin-top:7px">Sur 2 journées incomplètes</div>
+          </div>
+
+          <div style="background:oklch(0.255 0.022 258);border:1px solid oklch(0.32 0.03 258);border-radius:14px;padding:15px 16px 14px;box-shadow:0 14px 30px -18px oklch(0.30 0.06 258 / 0.85)">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="display:flex;align-items:center;gap:9px">
+                <span style="width:26px;height:26px;border-radius:8px;background:oklch(0.36 0.05 258);display:flex;align-items:center;justify-content:center">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M7 1.9v10.2M2.6 5.1h8.8M3.4 5.1L1.9 8.4h3z"></path><path d="M10.6 5.1L9.1 8.4h3z"></path></svg>
+                </span>
+                <span style="font-size:12.5px;font-weight:500;color:oklch(0.80 0.015 258)">Solde actuel</span>
+              </div>
+              <span style="{{ soldeChipStyle }}">{{ soldeChip }}</span>
+            </div>
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:26px;font-weight:500;letter-spacing:-1px;margin-top:11px;color:#fff">{{ soldeValeur }}</div>
+            <div style="font-size:11.5px;color:oklch(0.72 0.02 258);margin-top:7px">{{ soldeSous }}</div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid oklch(0.915 0.005 255);border-radius:14px;padding:16px 18px 18px;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.04)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" onClick="{{ prevMois }}" style="width:28px;height:28px;border-radius:8px;border:1px solid oklch(0.92 0.005 255);color:oklch(0.45 0.012 255);display:flex;align-items:center;justify-content:center" style-hover="background:oklch(0.965 0.004 255)">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 2.4L3.8 6l3.6 3.6"></path></svg>
+              </button>
+              <div style="font-size:16px;font-weight:650;letter-spacing:-0.3px;min-width:132px;text-align:center">{{ moisLabel }}</div>
+              <button type="button" onClick="{{ nextMois }}" style="width:28px;height:28px;border-radius:8px;border:1px solid oklch(0.92 0.005 255);color:oklch(0.45 0.012 255);display:flex;align-items:center;justify-content:center" style-hover="background:oklch(0.965 0.004 255)">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 2.4L8.2 6l-3.6 3.6"></path></svg>
+              </button>
+              <button type="button" onClick="{{ selToday }}" style="margin-left:4px;height:28px;padding:0 10px;border-radius:8px;font-size:12.5px;color:oklch(0.55 0.012 255)" style-hover="background:oklch(0.965 0.004 255);color:oklch(0.3 0.012 255)">Aujourd'hui</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px">
+              <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:oklch(0.58 0.012 255)"><span style="width:9px;height:9px;border-radius:3px;background:oklch(0.72 0.13 155)"></span>Journée complète</span>
+              <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:oklch(0.58 0.012 255)"><span style="width:9px;height:9px;border-radius:3px;background:oklch(0.78 0.14 72)"></span>Heures sup.</span>
+              <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:oklch(0.58 0.012 255)"><span style="width:9px;height:9px;border-radius:3px;background:oklch(0.82 0.006 255)"></span>À devoir</span>
+              <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:oklch(0.58 0.012 255)"><span style="width:9px;height:9px;border-radius:3px;border:1px solid oklch(0.89 0.005 255);background:#fff"></span>Aucune donnée</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:16px">
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">LUN</div>
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">MAR</div>
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">MER</div>
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">JEU</div>
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">VEN</div>
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">SAM</div>
+            <div style="font-size:10.5px;font-weight:600;letter-spacing:0.07em;color:oklch(0.68 0.01 255);text-align:center">DIM</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:8px">
+            <sc-for list="{{ jours }}" as="j" hint-placeholder-count="42">
+              <button type="button" onClick="{{ j.onClick }}" style="{{ j.style }}" style-hover="filter:brightness(0.985)">
+                <span style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                  <span style="{{ j.numStyle }}">{{ j.num }}</span>
+                  <sc-if value="{{ j.enCours }}" hint-placeholder-val="{{ false }}">
+                    <span style="width:6px;height:6px;border-radius:50%;background:var(--acc,oklch(0.45 0.13 250));animation:tsPulse 1.8s ease-in-out infinite"></span>
+                  </sc-if>
+                </span>
+                <span style="{{ j.hStyle }}">{{ j.h }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:340px 1fr;gap:14px">
+          <div style="background:#fff;border:1px solid oklch(0.915 0.005 255);border-radius:14px;padding:16px 18px 18px;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.04)">
+            <div style="font-size:13.5px;font-weight:600">Solde des heures</div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px">
+              <span style="{{ soldeGrandStyle }}">{{ soldeValeur }}</span>
+              <span style="{{ soldeBadgeStyle }}">{{ soldeBadge }}</span>
+            </div>
+            <div style="display:flex;gap:3px;height:10px;margin-top:14px">
+              <div style="{{ barNorm }}"></div>
+              <div style="{{ barSup }}"></div>
+              <div style="{{ barDue }}"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+                <span style="width:8px;height:8px;border-radius:3px;background:oklch(0.72 0.02 258)"></span>
+                <span style="color:oklch(0.5 0.012 255)">Heures normales</span>
+                <span style="margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px">115h 45</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+                <span style="width:8px;height:8px;border-radius:3px;background:oklch(0.66 0.12 155)"></span>
+                <span style="color:oklch(0.5 0.012 255)">Heures supplémentaires</span>
+                <span style="{{ ligneSupStyle }}">{{ ligneSup }}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+                <span style="width:8px;height:8px;border-radius:3px;background:oklch(0.84 0.006 255)"></span>
+                <span style="color:oklch(0.5 0.012 255)">Heures à devoir</span>
+                <span style="{{ ligneDueStyle }}">{{ ligneDue }}</span>
+              </div>
+            </div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid oklch(0.945 0.004 255);font-size:11.5px;color:oklch(0.65 0.01 255)">{{ soldeNote }}</div>
+          </div>
+
+          <div style="background:#fff;border:1px solid oklch(0.915 0.005 255);border-radius:14px;padding:16px 18px 14px;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.04)">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:13.5px;font-weight:600">Évolution du solde</div>
+              <div style="display:flex;gap:2px;padding:2px;border-radius:9px;background:oklch(0.965 0.004 255)">
+                <span style="padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:600;background:#fff;box-shadow:0 1px 2px oklch(0.2 0.02 255 / 0.08)">8 sem.</span>
+                <span style="padding:4px 10px;border-radius:7px;font-size:11.5px;color:oklch(0.6 0.01 255)">3 mois</span>
+                <span style="padding:4px 10px;border-radius:7px;font-size:11.5px;color:oklch(0.6 0.01 255)">Année</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;margin-top:14px">
+              <div style="width:34px;flex:none;display:flex;flex-direction:column;justify-content:space-between;font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:oklch(0.72 0.01 255);height:150px;text-align:right;padding-bottom:2px">
+                <span>+10h</span>
+                <span>+5h</span>
+                <span>0</span>
+                <span>−5h</span>
+              </div>
+              <div style="flex:1;position:relative">
+                <div style="position:absolute;left:0;right:0;top:100px;height:1px;background:oklch(0.9 0.005 255)"></div>
+                <div style="position:absolute;left:0;right:0;top:50px;height:1px;border-top:1px dashed oklch(0.945 0.004 255)"></div>
+                <div style="position:absolute;left:0;right:0;top:0;height:1px;border-top:1px dashed oklch(0.945 0.004 255)"></div>
+                <div style="display:flex;align-items:stretch;gap:10px;height:150px;position:relative">
+                  <sc-for list="{{ semaines }}" as="s" hint-placeholder-count="8">
+                    <div style="flex:1;display:flex;flex-direction:column">
+                      <div style="height:100px;display:flex;align-items:flex-end;justify-content:center;position:relative">
+                        <sc-if value="{{ s.chip }}" hint-placeholder-val="{{ false }}">
+                          <span style="{{ s.chipStyle }}">{{ s.chipTexte }}</span>
+                        </sc-if>
+                        <div style="{{ s.posStyle }}"></div>
+                      </div>
+                      <div style="height:50px;display:flex;align-items:flex-start;justify-content:center">
+                        <div style="{{ s.negStyle }}"></div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:6px">
+                  <sc-for list="{{ semaines }}" as="s" hint-placeholder-count="8">
+                    <div style="{{ s.labelStyle }}">{{ s.label }}</div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside style="width:380px;flex:none;border-left:1px solid oklch(0.925 0.005 255);background:oklch(0.988 0.002 255);display:flex;flex-direction:column">
+      <div style="padding:22px 24px 0">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:10.5px;font-weight:600;letter-spacing:0.09em;color:oklch(0.68 0.01 255)">SAISIE DE LA JOURNÉE</span>
+          <button type="button" style="width:26px;height:26px;border-radius:7px;color:oklch(0.6 0.01 255);display:flex;align-items:center;justify-content:center" style-hover="background:oklch(0.94 0.004 255)">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8"></path></svg>
+          </button>
+        </div>
+        <div style="font-size:17.5px;font-weight:650;letter-spacing:-0.4px;margin-top:10px">{{ dateLabel }}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+          <span style="{{ statutStyle }}">{{ statutLabel }}</span>
+          <span style="font-size:11.5px;color:oklch(0.68 0.01 255)">{{ statutNote }}</span>
+        </div>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:20px 24px 8px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <div style="font-size:11.5px;color:oklch(0.55 0.012 255);margin-bottom:6px">Heure de début</div>
+            <input type="text" inputmode="numeric" value="{{ tDebut }}" onChange="{{ setDebut }}" onKeyDown="{{ onKey }}" style="width:100%;height:44px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;letter-spacing:0.4px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:oklch(0.55 0.012 255);margin-bottom:6px">Fin de journée</div>
+            <input type="text" inputmode="numeric" value="{{ tFin }}" onChange="{{ setFin }}" onKeyDown="{{ onKey }}" style="width:100%;height:44px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;letter-spacing:0.4px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:oklch(0.55 0.012 255);margin-bottom:6px">Début de pause</div>
+            <input type="text" inputmode="numeric" value="{{ tPauseD }}" onChange="{{ setPauseD }}" onKeyDown="{{ onKey }}" style="width:100%;height:44px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;letter-spacing:0.4px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;color:oklch(0.55 0.012 255);margin-bottom:6px">Fin de pause</div>
+            <input type="text" inputmode="numeric" value="{{ tPauseF }}" onChange="{{ setPauseF }}" onKeyDown="{{ onKey }}" style="width:100%;height:44px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;letter-spacing:0.4px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <button type="button" onClick="{{ presetStandard }}" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12px;color:oklch(0.45 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">Journée standard</button>
+          <button type="button" onClick="{{ presetMatin }}" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12px;color:oklch(0.45 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">Matin seul</button>
+          <button type="button" onClick="{{ presetHier }}" style="height:30px;padding:0 11px;border-radius:8px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12px;color:oklch(0.45 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">Copier hier</button>
+        </div>
+
+        <div style="background:#fff;border:1px solid oklch(0.925 0.005 255);border-radius:12px;padding:14px 15px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;color:oklch(0.5 0.012 255)">Temps travaillé</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:16px;font-weight:600;letter-spacing:-0.3px">{{ travaille }}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:9px">
+            <span style="font-size:13px;color:oklch(0.5 0.012 255)">Temps prévu</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:14px;color:oklch(0.6 0.01 255)">{{ prevu }}</span>
+          </div>
+          <div style="height:1px;background:oklch(0.945 0.004 255);margin:12px -15px 12px"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="{{ ecartLabelStyle }}">{{ ecartLabel }}</span>
+            <span style="{{ ecartStyle }}">{{ ecart }}</span>
+          </div>
+          <div style="display:flex;height:6px;border-radius:4px;overflow:hidden;background:oklch(0.955 0.004 255);margin-top:12px">
+            <div style="{{ jaugePrevu }}"></div>
+            <div style="{{ jaugeSup }}"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;color:oklch(0.55 0.012 255);margin-bottom:6px">Note (optionnel)</div>
+          <input type="text" placeholder="Réunion client, déplacement…" style="width:100%;height:40px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-size:13px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+        </div>
+      </div>
+
+      <div style="border-top:1px solid oklch(0.925 0.005 255);padding:14px 24px 18px;display:flex;flex-direction:column;gap:9px">
+        <button type="button" onClick="{{ enregistrer }}" style="width:100%;height:44px;border-radius:11px;background:var(--acc,oklch(0.45 0.13 250));color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 22px -12px oklch(0.45 0.13 250 / 0.95)" style-hover="background:oklch(0.38 0.13 250)">Enregistrer la journée</button>
+        <div style="display:flex;gap:8px">
+          <button type="button" style="flex:1;height:36px;border-radius:9px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12.5px;color:oklch(0.5 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255)">Journée non travaillée</button>
+          <button type="button" style="flex:none;width:96px;height:36px;border-radius:9px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12.5px;color:oklch(0.55 0.10 25)" style-hover="border-color:oklch(0.84 0.07 25);background:oklch(0.985 0.01 25)">Effacer</button>
+        </div>
+        <div style="text-align:center;font-size:11px;color:oklch(0.7 0.01 255)">Entrée pour enregistrer · Échap pour fermer</div>
+      </div>
+    </aside>
+
+    <sc-if value="{{ paramOuvert }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ fermerParam }}" style="position:absolute;inset:0;z-index:20;background:oklch(0.24 0.02 258 / 0.30);display:flex;align-items:center;justify-content:center;animation:tsIn .16s ease">
+        <div onClick="{{ stopClic }}" style="width:960px;height:648px;display:flex;background:#fff;border-radius:16px;border:1px solid oklch(0.895 0.005 255);overflow:hidden;box-shadow:0 48px 90px -40px oklch(0.2 0.03 258 / 0.55)">
+
+          <div style="width:236px;flex:none;background:oklch(0.977 0.003 255);border-right:1px solid oklch(0.925 0.005 255);display:flex;flex-direction:column;padding:20px 12px 14px">
+            <div style="padding:0 8px 14px">
+              <div style="font-size:16px;font-weight:700;letter-spacing:-0.3px">Paramètres</div>
+              <div style="font-size:11.5px;color:oklch(0.65 0.01 255);margin-top:3px">Compte et préférences</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <button type="button" onClick="{{ tabProfil }}" style="{{ tabStyle.profil }}">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><circle cx="8" cy="5.6" r="2.7"></circle><path d="M2.9 13.6c.6-2.5 2.6-3.9 5.1-3.9s4.5 1.4 5.1 3.9" stroke-linecap="round"></path></svg>
+                <span>Profil</span>
+              </button>
+              <button type="button" onClick="{{ tabHoraires }}" style="{{ tabStyle.horaires }}">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.6V8l2.6 1.7" stroke-linecap="round"></path></svg>
+                <span>Horaires de travail</span>
+              </button>
+              <button type="button" onClick="{{ tabNotifs }}" style="{{ tabStyle.notifs }}">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><path d="M4 7a4 4 0 018 0c0 3 1.2 4.2 1.2 4.2H2.8S4 10 4 7z" stroke-linejoin="round"></path><path d="M6.6 13.2a1.6 1.6 0 002.8 0" stroke-linecap="round"></path></svg>
+                <span>Notifications</span>
+              </button>
+              <button type="button" onClick="{{ tabApparence }}" style="{{ tabStyle.apparence }}">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 1.8v12.4"></path></svg>
+                <span>Apparence</span>
+              </button>
+              <button type="button" onClick="{{ tabDonnees }}" style="{{ tabStyle.donnees }}">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:none"><ellipse cx="8" cy="4" rx="5.4" ry="2.2"></ellipse><path d="M2.6 4v8c0 1.2 2.4 2.2 5.4 2.2s5.4-1 5.4-2.2V4" stroke-linecap="round"></path><path d="M2.6 8.2c0 1.2 2.4 2.2 5.4 2.2s5.4-1 5.4-2.2"></path></svg>
+                <span>Données</span>
+              </button>
+            </div>
+            <div style="margin-top:auto;padding:0 8px">
+              <button type="button" style="display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 8px;border-radius:8px;font-size:12.5px;color:oklch(0.55 0.10 25);text-align:left" style-hover="background:oklch(0.965 0.015 25)">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="flex:none"><path d="M9.6 11.4v1.4a1.4 1.4 0 01-1.4 1.4H4a1.4 1.4 0 01-1.4-1.4V3.2A1.4 1.4 0 014 1.8h4.2A1.4 1.4 0 019.6 3.2v1.4"></path><path d="M11.4 5.6L13.8 8l-2.4 2.4M6.4 8h7.2"></path></svg>
+                <span>Déconnexion</span>
+              </button>
+              <div style="font-size:10.5px;color:oklch(0.74 0.01 255);padding:8px 8px 0">TimeSmart 2.4.1 · à jour</div>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 16px;border-bottom:1px solid oklch(0.945 0.004 255)">
+              <div>
+                <div style="font-size:16.5px;font-weight:650;letter-spacing:-0.3px">{{ tabTitre }}</div>
+                <div style="font-size:12.5px;color:oklch(0.6 0.012 255);margin-top:3px">{{ tabSous }}</div>
+              </div>
+              <button type="button" onClick="{{ fermerParam }}" style="width:30px;height:30px;flex:none;border-radius:9px;color:oklch(0.55 0.01 255);display:flex;align-items:center;justify-content:center" style-hover="background:oklch(0.955 0.004 255);color:oklch(0.3 0.012 255)">
+                <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8"></path></svg>
+              </button>
+            </div>
+
+            <div style="flex:1;overflow-y:auto;padding:6px 24px 20px">
+
+              <sc-if value="{{ estProfil }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;gap:14px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div style="width:56px;height:56px;flex:none;border-radius:16px;background:oklch(0.93 0.025 255);color:var(--acc,oklch(0.45 0.13 250));display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;letter-spacing:0.4px">{{ initiales }}</div>
+                    <div style="flex:1">
+                      <div style="font-size:14px;font-weight:600">{{ nomComplet }}</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Photo de profil · PNG ou JPG, 2 Mo max</div>
+                    </div>
+                    <button type="button" style="height:32px;padding:0 12px;border-radius:9px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12.5px;color:oklch(0.4 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">Changer</button>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 0 6px">
+                    <div>
+                      <div style="font-size:12px;color:oklch(0.55 0.012 255);margin-bottom:6px">Prénom</div>
+                      <input type="text" value="{{ prenom }}" onChange="{{ setPrenom }}" style="width:100%;height:40px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-size:13.5px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+                    </div>
+                    <div>
+                      <div style="font-size:12px;color:oklch(0.55 0.012 255);margin-bottom:6px">Nom</div>
+                      <input type="text" value="Lefèvre" style="width:100%;height:40px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-size:13.5px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+                    </div>
+                    <div>
+                      <div style="font-size:12px;color:oklch(0.55 0.012 255);margin-bottom:6px">Adresse e-mail</div>
+                      <input type="text" value="evan.lefevre@atelier-nord.fr" style="width:100%;height:40px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-size:13.5px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+                    </div>
+                    <div>
+                      <div style="font-size:12px;color:oklch(0.55 0.012 255);margin-bottom:6px">Poste</div>
+                      <input type="text" value="Technicien atelier" style="width:100%;height:40px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-size:13.5px" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Fuseau horaire</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Utilisé pour horodater vos saisies</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;border:1px solid oklch(0.91 0.005 255);font-size:13px;color:oklch(0.35 0.012 255)">
+                      <span>Europe / Paris (UTC+2)</span>
+                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="oklch(0.6 0.01 255)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 4.4L6 7.8l3.4-3.4"></path></svg>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ estHoraires }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Heures prévues par jour</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Base de calcul des heures supplémentaires</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0;height:38px;border-radius:10px;border:1px solid oklch(0.91 0.005 255);overflow:hidden">
+                      <button type="button" onClick="{{ moinsHeures }}" style="width:36px;height:100%;color:oklch(0.45 0.012 255);font-size:16px" style-hover="background:oklch(0.96 0.004 255)">−</button>
+                      <span style="width:74px;text-align:center;font-family:'Geist Mono',ui-monospace,monospace;font-size:14px;font-weight:500;border-left:1px solid oklch(0.94 0.004 255);border-right:1px solid oklch(0.94 0.004 255);height:100%;display:flex;align-items:center;justify-content:center">{{ regHeures }}</span>
+                      <button type="button" onClick="{{ plusHeures }}" style="width:36px;height:100%;color:oklch(0.45 0.012 255);font-size:16px" style-hover="background:oklch(0.96 0.004 255)">+</button>
+                    </div>
+                  </div>
+                  <div style="padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between">
+                      <div>
+                        <div style="font-size:13.5px;font-weight:550">Jours travaillés</div>
+                        <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Les autres jours ne comptent pas d'heures à devoir</div>
+                      </div>
+                      <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;color:oklch(0.55 0.012 255)">{{ totalSemaine }}</span>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-top:12px">
+                      <sc-for list="{{ joursSemaine }}" as="j" hint-placeholder-count="7">
+                        <button type="button" onClick="{{ j.onClick }}" style="{{ j.style }}">{{ j.label }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Pause déjeuner par défaut</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Préremplie à chaque nouvelle journée</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <input type="text" value="{{ regPause }}" onChange="{{ setPause }}" style="width:68px;height:38px;border-radius:10px;border:1px solid oklch(0.90 0.005 255);background:#fff;padding:0 12px;font-family:'Geist Mono',ui-monospace,monospace;font-size:13.5px;text-align:center" style-focus="border-color:var(--acc,oklch(0.45 0.13 250));box-shadow:0 0 0 3px oklch(0.45 0.13 250 / 0.12)" />
+                      <span style="font-size:12.5px;color:oklch(0.6 0.01 255)">minutes</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Arrondi des saisies</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Appliqué au début et à la fin de journée</div>
+                    </div>
+                    <div style="display:flex;gap:2px;padding:2px;border-radius:10px;background:oklch(0.963 0.004 255)">
+                        <button type="button" onClick="{{ arr1 }}" style="{{ arrStyle.a1 }}">1 min</button>
+                        <button type="button" onClick="{{ arr5 }}" style="{{ arrStyle.a5 }}">5 min</button>
+                        <button type="button" onClick="{{ arr15 }}" style="{{ arrStyle.a15 }}">15 min</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Reporter le solde chaque mois</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Le solde restant s'ajoute au mois suivant</div>
+                    </div>
+                    <button type="button" onClick="{{ tReport.on }}" style="{{ tReport.track }}"><span style="{{ tReport.knob }}"></span></button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ estNotifs }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Rappel de saisie quotidien</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Chaque jour travaillé à 18:00</div>
+                    </div>
+                    <button type="button" onClick="{{ tRappel.on }}" style="{{ tRappel.track }}"><span style="{{ tRappel.knob }}"></span></button>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Résumé hebdomadaire</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Le vendredi soir, par e-mail</div>
+                    </div>
+                    <button type="button" onClick="{{ tHebdo.on }}" style="{{ tHebdo.track }}"><span style="{{ tHebdo.knob }}"></span></button>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Alerte solde négatif</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Dès que le solde passe sous −04h 00</div>
+                    </div>
+                    <button type="button" onClick="{{ tSolde.on }}" style="{{ tSolde.track }}"><span style="{{ tSolde.knob }}"></span></button>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Journée oubliée</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Signaler les journées travaillées sans saisie</div>
+                    </div>
+                    <button type="button" onClick="{{ tOubli.on }}" style="{{ tOubli.track }}"><span style="{{ tOubli.knob }}"></span></button>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ estApparence }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div style="font-size:13.5px;font-weight:550">Thème</div>
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">
+                      <button type="button" onClick="{{ themeClair }}" style="{{ themeStyle.clair }}">
+                        <span style="display:block;height:52px;border-radius:8px;background:#fff;border:1px solid oklch(0.9 0.005 255);position:relative;overflow:hidden">
+                          <span style="position:absolute;left:0;top:0;bottom:0;width:26px;background:oklch(0.965 0.004 255);border-right:1px solid oklch(0.93 0.005 255)"></span>
+                          <span style="position:absolute;left:34px;top:12px;width:46px;height:6px;border-radius:3px;background:oklch(0.9 0.005 255)"></span>
+                          <span style="position:absolute;left:34px;top:26px;width:30px;height:6px;border-radius:3px;background:oklch(0.94 0.004 255)"></span>
+                        </span>
+                        <span style="display:block;font-size:12.5px;margin-top:9px">Clair</span>
+                      </button>
+                      <button type="button" onClick="{{ themeSombre }}" style="{{ themeStyle.sombre }}">
+                        <span style="display:block;height:52px;border-radius:8px;background:oklch(0.26 0.02 258);border:1px solid oklch(0.34 0.025 258);position:relative;overflow:hidden">
+                          <span style="position:absolute;left:0;top:0;bottom:0;width:26px;background:oklch(0.22 0.02 258)"></span>
+                          <span style="position:absolute;left:34px;top:12px;width:46px;height:6px;border-radius:3px;background:oklch(0.42 0.025 258)"></span>
+                          <span style="position:absolute;left:34px;top:26px;width:30px;height:6px;border-radius:3px;background:oklch(0.34 0.02 258)"></span>
+                        </span>
+                        <span style="display:block;font-size:12.5px;margin-top:9px">Sombre</span>
+                      </button>
+                      <button type="button" onClick="{{ themeAuto }}" style="{{ themeStyle.auto }}">
+                        <span style="display:block;height:52px;border-radius:8px;border:1px solid oklch(0.9 0.005 255);position:relative;overflow:hidden;background:linear-gradient(105deg,#fff 50%,oklch(0.26 0.02 258) 50%)"></span>
+                        <span style="display:block;font-size:12.5px;margin-top:9px">Système</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div style="padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div style="font-size:13.5px;font-weight:550">Couleur d'accent</div>
+                    <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Boutons principaux et sélection</div>
+                    <div style="display:flex;gap:8px;margin-top:12px">
+                      <sc-for list="{{ accents }}" as="a" hint-placeholder-count="4">
+                        <button type="button" onClick="{{ a.onClick }}" style="{{ a.style }}"></button>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Densité d'affichage</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Hauteur des cellules du calendrier</div>
+                    </div>
+                    <div style="display:flex;gap:2px;padding:2px;border-radius:10px;background:oklch(0.963 0.004 255)">
+                      <button type="button" onClick="{{ densCompact }}" style="{{ densStyle.compact }}">Compacte</button>
+                      <button type="button" onClick="{{ densConfort }}" style="{{ densStyle.confort }}">Confortable</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Format des durées</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Affichage des heures dans l'application</div>
+                    </div>
+                    <div style="display:flex;gap:2px;padding:2px;border-radius:10px;background:oklch(0.963 0.004 255)">
+                      <button type="button" onClick="{{ fmtHM }}" style="{{ fmtStyle.hm }}">8h30</button>
+                      <button type="button" onClick="{{ fmtDec }}" style="{{ fmtStyle.dec }}">8,50</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ estDonnees }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Exporter mes heures</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">238 journées enregistrées depuis janvier 2026</div>
+                    </div>
+                    <div style="display:flex;gap:8px">
+                      <button type="button" style="height:34px;padding:0 12px;border-radius:9px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12.5px;color:oklch(0.4 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">CSV</button>
+                      <button type="button" style="height:34px;padding:0 12px;border-radius:9px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12.5px;color:oklch(0.4 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">PDF mensuel</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Sauvegarde automatique</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px">Dernière sauvegarde aujourd'hui à 09:12</div>
+                    </div>
+                    <button type="button" onClick="{{ tSauve.on }}" style="{{ tSauve.track }}"><span style="{{ tSauve.knob }}"></span></button>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid oklch(0.955 0.004 255)">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:550">Emplacement des données</div>
+                      <div style="font-size:12px;color:oklch(0.62 0.01 255);margin-top:2px;font-family:'Geist Mono',ui-monospace,monospace">~/Documents/TimeSmart</div>
+                    </div>
+                    <button type="button" style="height:34px;padding:0 12px;border-radius:9px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:12.5px;color:oklch(0.4 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255);background:oklch(0.985 0.002 255)">Modifier</button>
+                  </div>
+                  <div style="margin-top:18px;border:1px solid oklch(0.925 0.02 25);background:oklch(0.988 0.008 25);border-radius:12px;padding:14px 15px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+                    <div>
+                      <div style="font-size:13.5px;font-weight:600;color:oklch(0.45 0.13 25)">Réinitialiser toutes les données</div>
+                      <div style="font-size:12px;color:oklch(0.55 0.05 25);margin-top:2px">Supprime définitivement l'historique et le solde</div>
+                    </div>
+                    <button type="button" style="height:34px;padding:0 13px;border-radius:9px;border:1px solid oklch(0.86 0.06 25);background:#fff;font-size:12.5px;font-weight:550;color:oklch(0.50 0.14 25);flex:none" style-hover="background:oklch(0.52 0.16 25);border-color:oklch(0.52 0.16 25);color:#fff">Réinitialiser</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="border-top:1px solid oklch(0.945 0.004 255);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:oklch(0.99 0.002 255)">
+              <span style="font-size:11.5px;color:oklch(0.68 0.01 255)">{{ pied }}</span>
+              <div style="display:flex;gap:9px">
+                <button type="button" onClick="{{ fermerParam }}" style="height:38px;padding:0 15px;border-radius:10px;border:1px solid oklch(0.91 0.005 255);background:#fff;font-size:13px;color:oklch(0.45 0.012 255)" style-hover="border-color:oklch(0.84 0.006 255)">Annuler</button>
+                <button type="button" onClick="{{ enregistrerParam }}" style="height:38px;padding:0 17px;border-radius:10px;background:var(--acc,oklch(0.45 0.13 250));color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 8px 18px -10px oklch(0.45 0.13 250 / 0.9)" style-hover="background:oklch(0.38 0.13 250)">Enregistrer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:11px 16px 11px 13px;border-radius:12px;background:oklch(0.235 0.02 258);color:#fff;font-size:13px;box-shadow:0 18px 40px -18px oklch(0.2 0.03 258 / 0.7);animation:tsToast 3s ease forwards">
+        <span style="width:20px;height:20px;border-radius:50%;background:oklch(0.62 0.13 155);display:flex;align-items:center;justify-content:center">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 6.2l2.3 2.3 4.5-4.9"></path></svg>
+        </span>
+        <span>{{ toast }}</span>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1568,&quot;height&quot;:1018},&quot;prenom&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Evan&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Contenu&quot;},&quot;soldeNegatif&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;États&quot;},&quot;heuresPrevues&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:7,&quot;min&quot;:4,&quot;max&quot;:10,&quot;step&quot;:0.25,&quot;unit&quot;:&quot;h&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Règles&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;oklch(0.45 0.13 250)&quot;,&quot;options&quot;:[&quot;oklch(0.45 0.13 250)&quot;,&quot;oklch(0.53 0.19 288)&quot;,&quot;oklch(0.52 0.11 195)&quot;,&quot;oklch(0.48 0.16 330)&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Apparence&quot;}}">
+class Component extends DCLogic {
+  state = {
+    nav: 'dash',
+    mois: 7,
+    sel: '2026-08-10',
+    entrees: {
+      '2026-07-28': { d: '08:30', pd: '12:00', pf: '13:00', f: '16:30' },
+      '2026-07-29': { d: '08:30', pd: '12:00', pf: '13:00', f: '17:15' },
+      '2026-07-30': { d: '08:45', pd: '12:00', pf: '13:00', f: '16:15' },
+      '2026-07-31': { d: '08:30', pd: '12:00', pf: '13:00', f: '16:30' },
+      '2026-08-03': { d: '08:30', pd: '12:00', pf: '13:00', f: '16:30' },
+      '2026-08-04': { d: '08:30', pd: '12:00', pf: '13:00', f: '17:45' },
+      '2026-08-05': { d: '08:15', pd: '12:00', pf: '13:00', f: '16:15' },
+      '2026-08-06': { d: '09:00', pd: '12:00', pf: '13:00', f: '16:00' },
+      '2026-08-07': { d: '08:30', pd: '12:00', pf: '13:00', f: '17:00' }
+    },
+    saisie: { d: '08:30', pd: '12:00', pf: '13:00', f: '17:30' },
+    toast: null,
+    param: null,
+    reg: {
+      heures: 7, jours: [true, true, true, true, true, false, false], pause: '60', arrondi: 5,
+      report: true, rappel: true, hebdo: true, solde: false, oubli: true, sauve: true,
+      theme: 'clair', densite: 'confort', format: 'hm', prenom: null, accent: null
+    }
+  };
+
+  AUJ = '2026-08-10';
+  MOIS_FR = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  PAL = {
+    ok:   { bg: 'oklch(0.958 0.032 155)', fg: 'oklch(0.44 0.09 155)',  bd: 'oklch(0.905 0.045 155)' },
+    sup:  { bg: 'oklch(0.968 0.042 80)',  fg: 'oklch(0.50 0.10 62)',   bd: 'oklch(0.915 0.055 80)' },
+    due:  { bg: 'oklch(0.962 0.003 255)', fg: 'oklch(0.53 0.008 255)', bd: 'oklch(0.905 0.004 255)' },
+    none: { bg: '#fff',                   fg: 'oklch(0.70 0.01 255)',  bd: 'oklch(0.945 0.004 255)' }
+  };
+
+  componentDidMount() {
+    this.appliquerAccent();
+    this._esc = e => { if (e.key === 'Escape' && this.state.param) this.setState({ param: null }); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this._esc);
+  }
+  componentDidUpdate(p) { if (p.accent !== this.props.accent) this.appliquerAccent(); }
+  componentWillUnmount() {
+    clearTimeout(this._t);
+    if (typeof document !== 'undefined' && this._esc) document.removeEventListener('keydown', this._esc);
+  }
+  appliquerAccent() {
+    const a = this.state.reg.accent || this.props.accent || 'oklch(0.45 0.13 250)';
+    if (typeof document !== 'undefined') document.documentElement.style.setProperty('--acc', a);
+  }
+
+  min(t) { const m = /^(\d{1,2})[:hH.]?(\d{2})$/.exec((t || '').trim()); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  duree(m) { return Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0'); }
+  signe(m) { const s = m < 0 ? '−' : '+'; const a = Math.abs(m); return s + String(Math.floor(a / 60)).padStart(2, '0') + 'h ' + String(a % 60).padStart(2, '0'); }
+  courtSigne(m) { const s = m < 0 ? '−' : '+'; const a = Math.abs(m); return s + Math.floor(a / 60) + 'h' + String(a % 60).padStart(2, '0'); }
+  prevuMin() {
+    const h = this.state.reg.heures != null ? this.state.reg.heures : (this.props.heuresPrevues != null ? this.props.heuresPrevues : 7);
+    return Math.round(h * 60);
+  }
+  majReg(champ, v) { this.setState(s => ({ reg: Object.assign({}, s.reg, { [champ]: v }) })); }
+  bascule(champ) { this.setState(s => ({ reg: Object.assign({}, s.reg, { [champ]: !s.reg[champ] }) })); }
+  toggle(champ) {
+    const on = !!this.state.reg[champ];
+    return {
+      on: () => this.bascule(champ),
+      track: {
+        width: '40px', height: '23px', flex: 'none', borderRadius: '999px', position: 'relative',
+        background: on ? 'var(--acc, oklch(0.45 0.13 250))' : 'oklch(0.885 0.006 255)',
+        transition: 'background .16s ease'
+      },
+      knob: {
+        position: 'absolute', top: '2.5px', left: on ? '19.5px' : '2.5px', width: '18px', height: '18px',
+        borderRadius: '50%', background: '#fff', boxShadow: '0 1px 3px oklch(0.2 0.02 255 / 0.3)',
+        transition: 'left .16s ease'
+      }
+    };
+  }
+  segStyle(actif) {
+    return Object.assign({
+      padding: '0 11px', height: '30px', borderRadius: '8px', fontSize: '12.5px', display: 'flex',
+      alignItems: 'center', transition: 'background .12s ease'
+    }, actif
+      ? { background: '#fff', fontWeight: 600, color: 'oklch(0.24 0.015 255)', boxShadow: '0 1px 2px oklch(0.2 0.02 255 / 0.1)' }
+      : { color: 'oklch(0.55 0.012 255)' });
+  }
+  travailMin(e) {
+    if (!e) return null;
+    const d = this.min(e.d), f = this.min(e.f), pd = this.min(e.pd), pf = this.min(e.pf);
+    if (d == null || f == null) return null;
+    const pause = (pd != null && pf != null && pf > pd) ? pf - pd : 0;
+    return Math.max(0, f - d - pause);
+  }
+  etat(m) { const p = this.prevuMin(); if (m == null) return 'none'; if (m > p) return 'sup'; if (m < p) return 'due'; return 'ok'; }
+  cle(y, m, d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+
+  choisir(k) {
+    const e = this.state.entrees[k];
+    this.setState({ sel: k, saisie: e ? Object.assign({}, e) : { d: '08:30', pd: '12:00', pf: '13:00', f: '17:30' }, toast: null });
+  }
+  majSaisie(champ, v) { this.setState(s => ({ saisie: Object.assign({}, s.saisie, { [champ]: v }) })); }
+  enregistrer() {
+    const t = this.travailMin(this.state.saisie);
+    const ecart = t == null ? 0 : t - this.prevuMin();
+    this.setState(s => ({
+      entrees: Object.assign({}, s.entrees, { [s.sel]: Object.assign({}, s.saisie) }),
+      toast: 'Journée enregistrée · ' + this.courtSigne(ecart) + ' sur le solde'
+    }));
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ toast: null }), 3000);
+  }
+
+  construireJours() {
+    const y = 2026, m = this.state.mois;
+    const debut = (new Date(y, m, 1).getDay() + 6) % 7;
+    const nb = new Date(y, m + 1, 0).getDate();
+    const nbPrec = new Date(y, m, 0).getDate();
+    const out = [];
+    for (let i = 0; i < 42; i++) {
+      const n = i - debut + 1;
+      let mm = m, num = n, hors = false;
+      if (n < 1) { mm = m - 1; num = nbPrec + n; hors = true; }
+      else if (n > nb) { mm = m + 1; num = n - nb; hors = true; }
+      const k = this.cle(y, mm, num);
+      const we = i % 7 >= 5;
+      const entree = this.state.entrees[k];
+      const t = this.travailMin(entree);
+      const enCours = !entree && k === this.AUJ;
+      const et = this.etat(t);
+      const p = this.PAL[et];
+      const sel = k === this.state.sel;
+      const auj = k === this.AUJ;
+      const futur = k > this.AUJ;
+      const style = {
+        height: this.state.reg.densite === 'compact' ? '48px' : '60px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start',
+        justifyContent: 'space-between', padding: '7px 8px', borderRadius: '10px', textAlign: 'left',
+        background: enCours ? '#fff' : (hors ? 'oklch(0.985 0.002 255)' : (we && !entree ? 'oklch(0.975 0.003 255)' : p.bg)),
+        border: '1px solid ' + (enCours ? 'transparent' : (hors ? 'oklch(0.955 0.003 255)' : (we && !entree ? 'oklch(0.955 0.003 255)' : p.bd))),
+        opacity: hors ? 0.55 : (futur ? 0.72 : 1),
+        boxShadow: sel
+          ? '0 0 0 2px var(--acc, oklch(0.45 0.13 250)), 0 6px 16px -8px oklch(0.45 0.13 250 / 0.6)'
+          : (enCours ? '0 0 0 1.5px var(--acc, oklch(0.45 0.13 250)) inset' : 'none'),
+        transition: 'box-shadow .15s ease, transform .15s ease, filter .15s ease'
+      };
+      out.push({
+        key: k, num: String(num), onClick: () => this.choisir(k), style, enCours,
+        numStyle: {
+          fontSize: '12.5px', fontWeight: auj ? 700 : 500,
+          color: entree ? p.fg : (auj ? 'var(--acc, oklch(0.45 0.13 250))' : 'oklch(0.62 0.01 255)')
+        },
+        h: enCours ? 'en cours' : (t == null ? '' : this.duree(t)),
+        hStyle: {
+          fontFamily: enCours ? 'Figtree, sans-serif' : "'Geist Mono', ui-monospace, monospace",
+          fontSize: enCours ? '11px' : '12px', fontWeight: enCours ? 600 : 500,
+          color: enCours ? 'var(--acc, oklch(0.45 0.13 250))' : p.fg,
+          letterSpacing: enCours ? '0' : '-0.2px'
+        }
+      });
+    }
+    return out;
+  }
+
+  construireSemaines() {
+    const neg = !!this.props.soldeNegatif;
+    const vals = neg ? [2.5, 1.25, -0.5, -1.75, -3, -1.5, -3.25, -4.25] : [1.5, 3.25, 2, -1.25, 3.5, 6, 8.25, 9.5];
+    const labels = ['S25', 'S26', 'S27', 'S28', 'S29', 'S30', 'S31', 'S32'];
+    const ech = 9.2;
+    return vals.map((v, i) => {
+      const dernier = i === vals.length - 1;
+      const pos = v > 0 ? Math.max(4, Math.min(100, v * ech)) : 0;
+      const negH = v < 0 ? Math.max(4, Math.min(50, -v * ech)) : 0;
+      return {
+        key: labels[i], label: labels[i],
+        posStyle: {
+          width: '58%', height: pos + 'px', borderRadius: '5px 5px 2px 2px',
+          background: dernier && v > 0 ? 'oklch(0.62 0.115 155)' : 'oklch(0.87 0.055 155)',
+          transition: 'height .25s ease'
+        },
+        negStyle: {
+          width: '58%', height: negH + 'px', borderRadius: '2px 2px 5px 5px',
+          background: dernier && v < 0 ? 'oklch(0.64 0.012 255)' : 'oklch(0.885 0.006 255)'
+        },
+        chip: dernier,
+        chipTexte: this.courtSigne(Math.round(v * 60)),
+        chipStyle: {
+          position: 'absolute', top: v > 0 ? Math.max(0, 100 - pos - 24) + 'px' : '76px', left: '50%',
+          transform: 'translateX(-50%)', whiteSpace: 'nowrap',
+          fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: '11px', fontWeight: 600,
+          padding: '3px 7px', borderRadius: '7px', color: '#fff',
+          background: v > 0 ? 'oklch(0.45 0.10 155)' : 'oklch(0.42 0.015 255)'
+        },
+        labelStyle: {
+          flex: 1, textAlign: 'center', fontSize: '10.5px',
+          fontWeight: dernier ? 600 : 400,
+          color: dernier ? 'oklch(0.35 0.012 255)' : 'oklch(0.68 0.01 255)'
+        }
+      };
+    });
+  }
+
+  paramVals() {
+    const s = this.state, r = s.reg, t = s.param;
+    const tab = (k, l) => Object.assign({
+      display: 'flex', alignItems: 'center', gap: '10px', width: '100%', height: '36px', padding: '0 9px',
+      borderRadius: '9px', fontSize: '13px', textAlign: 'left', transition: 'background .12s ease'
+    }, t === k
+      ? { background: '#fff', border: '1px solid oklch(0.915 0.005 255)', boxShadow: '0 1px 2px oklch(0.2 0.02 255 / 0.05)', fontWeight: 600, color: 'oklch(0.22 0.015 255)' }
+      : { border: '1px solid transparent', color: 'oklch(0.48 0.012 255)', fontWeight: 500 });
+    const titres = {
+      profil: ['Profil', 'Vos informations personnelles'],
+      horaires: ['Horaires de travail', 'Règles utilisées pour calculer votre solde'],
+      notifs: ['Notifications', 'Ce dont TimeSmart doit vous avertir'],
+      apparence: ['Apparence', 'Thème, couleurs et densité de l\u2019interface'],
+      donnees: ['Données', 'Export, sauvegarde et confidentialité']
+    };
+    const titre = titres[t] || titres.profil;
+    const heures = r.heures != null ? r.heures : (this.props.heuresPrevues != null ? this.props.heuresPrevues : 7);
+    const noms = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    const nbJours = r.jours.filter(Boolean).length;
+    const accentsListe = ['oklch(0.45 0.13 250)', 'oklch(0.53 0.19 288)', 'oklch(0.52 0.11 195)', 'oklch(0.48 0.16 330)', 'oklch(0.46 0.10 155)'];
+    const accentActif = r.accent || this.props.accent || 'oklch(0.45 0.13 250)';
+    return {
+      paramOuvert: !!t,
+      ouvrirParam: () => this.setState({ param: 'profil' }),
+      fermerParam: () => this.setState({ param: null }),
+      stopClic: e => e.stopPropagation(),
+      enregistrerParam: () => {
+        this.setState({ param: null, toast: 'Paramètres enregistrés' });
+        clearTimeout(this._t);
+        this._t = setTimeout(() => this.setState({ toast: null }), 3000);
+      },
+      dotsStyle: {
+        width: '26px', height: '26px', borderRadius: '7px', display: 'flex', alignItems: 'center',
+        justifyContent: 'center', fontSize: '15px', lineHeight: 1,
+        color: t ? 'oklch(0.3 0.012 255)' : 'oklch(0.6 0.01 255)',
+        background: t ? 'oklch(0.925 0.005 255)' : 'transparent'
+      },
+      tabStyle: { profil: tab('profil'), horaires: tab('horaires'), notifs: tab('notifs'), apparence: tab('apparence'), donnees: tab('donnees') },
+      tabProfil: () => this.setState({ param: 'profil' }),
+      tabHoraires: () => this.setState({ param: 'horaires' }),
+      tabNotifs: () => this.setState({ param: 'notifs' }),
+      tabApparence: () => this.setState({ param: 'apparence' }),
+      tabDonnees: () => this.setState({ param: 'donnees' }),
+      tabTitre: titre[0], tabSous: titre[1],
+      estProfil: t === 'profil', estHoraires: t === 'horaires', estNotifs: t === 'notifs',
+      estApparence: t === 'apparence', estDonnees: t === 'donnees',
+      pied: t === 'horaires' ? 'Modifie le calcul des journées à venir uniquement' : 'Les modifications sont appliquées immédiatement',
+
+      setPrenom: e => this.majReg('prenom', e.target.value),
+      regHeures: this.duree(Math.round(heures * 60)),
+      moinsHeures: () => this.majReg('heures', Math.max(4, Math.round((heures - 0.25) * 100) / 100)),
+      plusHeures: () => this.majReg('heures', Math.min(10, Math.round((heures + 0.25) * 100) / 100)),
+      totalSemaine: this.duree(Math.round(heures * 60) * nbJours) + ' / semaine',
+      joursSemaine: noms.map((n, i) => ({
+        key: n, label: n,
+        onClick: () => this.setState(x => { const j = x.reg.jours.slice(); j[i] = !j[i]; return { reg: Object.assign({}, x.reg, { jours: j }) }; }),
+        style: Object.assign({
+          flex: 1, height: '36px', borderRadius: '9px', fontSize: '12.5px', transition: 'all .12s ease'
+        }, r.jours[i]
+          ? { background: 'oklch(0.955 0.03 255)', border: '1px solid oklch(0.88 0.05 255)', color: 'var(--acc, oklch(0.45 0.13 250))', fontWeight: 600 }
+          : { background: '#fff', border: '1px solid oklch(0.92 0.005 255)', color: 'oklch(0.68 0.01 255)', fontWeight: 500 })
+      })),
+      regPause: r.pause,
+      setPause: e => this.majReg('pause', e.target.value),
+      arrStyle: { a1: this.segStyle(r.arrondi === 1), a5: this.segStyle(r.arrondi === 5), a15: this.segStyle(r.arrondi === 15) },
+      arr1: () => this.majReg('arrondi', 1), arr5: () => this.majReg('arrondi', 5), arr15: () => this.majReg('arrondi', 15),
+      tReport: this.toggle('report'), tRappel: this.toggle('rappel'), tHebdo: this.toggle('hebdo'),
+      tSolde: this.toggle('solde'), tOubli: this.toggle('oubli'), tSauve: this.toggle('sauve'),
+
+      themeStyle: ['clair', 'sombre', 'auto'].reduce((o, k) => {
+        o[k] = Object.assign({
+          padding: '8px', borderRadius: '12px', textAlign: 'center', transition: 'all .14s ease'
+        }, r.theme === k
+          ? { border: '1px solid var(--acc, oklch(0.45 0.13 250))', background: 'oklch(0.985 0.008 255)', boxShadow: '0 0 0 2px oklch(0.45 0.13 250 / 0.16)', fontWeight: 600 }
+          : { border: '1px solid oklch(0.925 0.005 255)', background: '#fff', color: 'oklch(0.45 0.012 255)' });
+        return o;
+      }, {}),
+      themeClair: () => this.majReg('theme', 'clair'),
+      themeSombre: () => this.majReg('theme', 'sombre'),
+      themeAuto: () => this.majReg('theme', 'auto'),
+      accents: accentsListe.map(c => ({
+        key: c,
+        onClick: () => { this.majReg('accent', c); if (typeof document !== 'undefined') document.documentElement.style.setProperty('--acc', c); },
+        style: {
+          width: '32px', height: '32px', borderRadius: '10px', background: c,
+          boxShadow: accentActif === c ? '0 0 0 2px #fff inset, 0 0 0 2px ' + c : 'none',
+          transition: 'box-shadow .14s ease'
+        }
+      })),
+      densStyle: { compact: this.segStyle(r.densite === 'compact'), confort: this.segStyle(r.densite === 'confort') },
+      densCompact: () => this.majReg('densite', 'compact'), densConfort: () => this.majReg('densite', 'confort'),
+      fmtStyle: { hm: this.segStyle(r.format === 'hm'), dec: this.segStyle(r.format === 'dec') },
+      fmtHM: () => this.majReg('format', 'hm'), fmtDec: () => this.majReg('format', 'dec')
+    };
+  }
+
+  renderVals() {
+    const s = this.state, neg = !!this.props.soldeNegatif;
+    const prenom = s.reg.prenom || this.props.prenom || 'Evan';
+    const navBase = { display: 'flex', alignItems: 'center', gap: '10px', height: '38px', padding: '0 10px', borderRadius: '9px', fontSize: '13.5px', textAlign: 'left', transition: 'background .12s ease' };
+    const actif = k => Object.assign({}, navBase, s.nav === k
+      ? { background: '#fff', border: '1px solid oklch(0.915 0.005 255)', boxShadow: '0 1px 2px oklch(0.2 0.02 255 / 0.05)', fontWeight: 600, color: 'oklch(0.22 0.015 255)' }
+      : { border: '1px solid transparent', color: 'oklch(0.48 0.012 255)', fontWeight: 500 });
+
+    const t = this.travailMin(s.saisie);
+    const p = this.prevuMin();
+    const ecart = t == null ? null : t - p;
+    const ecartCol = ecart == null ? 'oklch(0.6 0.01 255)' : (ecart > 0 ? 'oklch(0.48 0.11 155)' : (ecart < 0 ? 'oklch(0.50 0.008 255)' : 'oklch(0.44 0.09 155)'));
+    const entree = s.entrees[s.sel];
+    const etatSel = this.etat(this.travailMin(entree));
+    const enCoursSel = !entree && s.sel === this.AUJ;
+    const chipTxt = enCoursSel ? 'Journée en cours' : (entree ? (etatSel === 'sup' ? 'Heures supplémentaires' : etatSel === 'due' ? 'Heures à devoir' : 'Journée complète') : 'Aucune donnée');
+    const chipPal = enCoursSel
+      ? { bg: 'oklch(0.955 0.03 255)', fg: 'var(--acc, oklch(0.45 0.13 250))' }
+      : (entree ? { bg: this.PAL[etatSel].bg, fg: this.PAL[etatSel].fg } : { bg: 'oklch(0.96 0.004 255)', fg: 'oklch(0.6 0.01 255)' });
+
+    const d = new Date(s.sel + 'T00:00:00');
+    const lbl = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const jaugeLargeur = t == null ? 0 : Math.min(100, (Math.min(t, p) / p) * 100);
+    const supLargeur = ecart != null && ecart > 0 ? Math.min(30, (ecart / p) * 100) : 0;
+
+    return {
+      prenom,
+      nomComplet: prenom + ' Lefèvre',
+      initiales: (prenom[0] || 'E').toUpperCase() + 'L',
+      navStyle: { dash: actif('dash'), cal: actif('cal'), hist: actif('hist'), stats: actif('stats'), set: actif('set') },
+      goDash: () => this.setState({ nav: 'dash' }), goCal: () => this.setState({ nav: 'cal' }),
+      goHist: () => this.setState({ nav: 'hist' }), goStats: () => this.setState({ nav: 'stats' }),
+      goSet: () => this.setState({ nav: 'set', param: 'horaires' }),
+
+      moisLabel: this.MOIS_FR[s.mois] + ' 2026',
+      prevMois: () => this.setState(x => ({ mois: Math.max(0, x.mois - 1) })),
+      nextMois: () => this.setState(x => ({ mois: Math.min(11, x.mois + 1) })),
+      selToday: () => { this.setState({ mois: 7 }); this.choisir(this.AUJ); },
+      jours: this.construireJours(),
+      semaines: this.construireSemaines(),
+
+      soldeValeur: neg ? '−04h 15' : '+09h 30',
+      soldeSous: neg ? 'À rattraper avant le 30 septembre' : 'Équivaut à 1 journée et demie de repos',
+      soldeChip: neg ? 'À rattraper' : 'À jour',
+      soldeChipStyle: {
+        fontSize: '10.5px', fontWeight: 600, padding: '3px 8px', borderRadius: '999px',
+        background: neg ? 'oklch(0.42 0.10 25)' : 'oklch(0.42 0.09 155)', color: '#fff'
+      },
+      soldeGrandStyle: {
+        fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: '34px', fontWeight: 500,
+        letterSpacing: '-1.4px', color: neg ? 'oklch(0.52 0.14 25)' : 'oklch(0.47 0.11 155)'
+      },
+      soldeBadge: neg ? 'Solde négatif' : 'Solde positif',
+      soldeBadgeStyle: {
+        fontSize: '11.5px', fontWeight: 600, padding: '4px 9px', borderRadius: '999px',
+        background: neg ? 'oklch(0.955 0.03 25)' : 'oklch(0.955 0.032 155)',
+        color: neg ? 'oklch(0.50 0.14 25)' : 'oklch(0.44 0.09 155)'
+      },
+      soldeNote: neg ? 'Report de juillet : −01h 45' : 'Report de juillet : +04h 15',
+      barNorm: { width: '84%', borderRadius: '5px', background: 'oklch(0.72 0.02 258)' },
+      barSup: { width: neg ? '4%' : '11%', borderRadius: '5px', background: 'oklch(0.66 0.12 155)' },
+      barDue: { width: neg ? '12%' : '5%', borderRadius: '5px', background: 'oklch(0.84 0.006 255)' },
+      ligneSup: neg ? '+03h 20' : '+12h 45',
+      ligneSupStyle: { marginLeft: 'auto', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: '12.5px', color: 'oklch(0.46 0.10 155)' },
+      ligneDue: neg ? '−07h 35' : '−03h 15',
+      ligneDueStyle: { marginLeft: 'auto', fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: '12.5px', color: 'oklch(0.5 0.008 255)' },
+
+      dateLabel: lbl.charAt(0).toUpperCase() + lbl.slice(1),
+      statutLabel: chipTxt,
+      statutStyle: { fontSize: '11.5px', fontWeight: 600, padding: '4px 9px', borderRadius: '999px', background: chipPal.bg, color: chipPal.fg },
+      statutNote: enCoursSel ? 'Horaires proposés' : (entree ? 'Enregistrée' : 'À compléter'),
+
+      tDebut: s.saisie.d, tPauseD: s.saisie.pd, tPauseF: s.saisie.pf, tFin: s.saisie.f,
+      setDebut: e => this.majSaisie('d', e.target.value),
+      setPauseD: e => this.majSaisie('pd', e.target.value),
+      setPauseF: e => this.majSaisie('pf', e.target.value),
+      setFin: e => this.majSaisie('f', e.target.value),
+      onKey: e => { if (e.key === 'Enter') this.enregistrer(); },
+      presetStandard: () => this.setState({ saisie: { d: '08:30', pd: '12:00', pf: '13:00', f: '16:30' } }),
+      presetMatin: () => this.setState({ saisie: { d: '08:30', pd: '12:30', pf: '12:30', f: '12:30' } }),
+      presetHier: () => this.setState(x => ({ saisie: Object.assign({}, x.entrees['2026-08-07'] || x.saisie) })),
+
+      travaille: t == null ? '—' : this.duree(t),
+      prevu: this.duree(p),
+      ecart: ecart == null ? '—' : this.signe(ecart),
+      ecartStyle: { fontFamily: "'Geist Mono', ui-monospace, monospace", fontSize: '16px', fontWeight: 600, letterSpacing: '-0.3px', color: ecartCol },
+      ecartLabel: ecart != null && ecart < 0 ? 'Heures à devoir' : 'Heures supplémentaires',
+      ecartLabelStyle: { fontSize: '13px', fontWeight: 500, color: 'oklch(0.4 0.012 255)' },
+      jaugePrevu: { width: jaugeLargeur + '%', background: 'oklch(0.72 0.02 258)', transition: 'width .25s ease' },
+      jaugeSup: { width: supLargeur + '%', background: 'oklch(0.66 0.12 155)', transition: 'width .25s ease' },
+
+      enregistrer: () => this.enregistrer(),
+      toast: s.toast,
+      ...this.paramVals()
+    };
+  }
+}
+</script>
+</body>
+</html>

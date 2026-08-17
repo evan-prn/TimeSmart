@@ -21,3 +21,10 @@
 # Secrets locaux
 *.env
 appsettings.*.local.json
+
+# Captures de vérification visuelle : régénérables par tools/capturer-fenetre.ps1
+# et par l'option --capture de l'application
+captures/
+
+# Cache Python des scripts de design/
+__pycache__/
