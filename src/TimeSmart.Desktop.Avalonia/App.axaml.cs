@@ -197,6 +197,16 @@ public partial class App : global::Avalonia.Application
                     await Task.Delay(250);
                 }
 
+                // Ouvre la palette de recherche sur une requête donnée. Comme pour la
+                // période, on passe par les propriétés que l'interface manipule, afin
+                // d'éprouver la recherche elle-même et pas seulement sa mise en page.
+                if (CaptureHorsEcran.Valeur(desktopArgs, "--recherche") is { } requete)
+                {
+                    modele.Search.OpenCommand.Execute(null);
+                    modele.Search.Query = requete;
+                    await Task.Delay(300);
+                }
+
                 if (ongletParametres is not null)
                 {
                     // On n'attend pas cette tâche : elle ne se termine qu'à la fermeture

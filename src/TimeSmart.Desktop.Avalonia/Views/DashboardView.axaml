@@ -22,7 +22,8 @@
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                             VerticalAlignment="Center">
-                    <Button Classes="outline" Height="38" Padding="12,0">
+                    <Button Classes="outline" Height="38" Padding="12,0"
+                            Command="{Binding Search.OpenCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <TextBlock Text="Rechercher" FontSize="13" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />

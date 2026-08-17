@@ -43,6 +43,8 @@
             </StackPanel>
         </Border>
 
+        <views:SearchOverlayView DataContext="{Binding Search}" />
+
         <!-- Couche de dialogue : voile sombre plus contenu centre. -->
         <Panel IsVisible="{Binding Dialogs.IsOpen}">
             <Border Background="{DynamicResource ModalScrimBrush}" />

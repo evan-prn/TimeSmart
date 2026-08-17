@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:TimeSmart.Application;assembly=TimeSmart.Application"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.SearchOverlayView"
+             x:DataType="vm:SearchViewModel">
+
+    <!--
+      Palette de recherche. Absente de la maquette, qui ne dessine que le bouton :
+      la mise en forme reprend le vocabulaire existant, carte a coins de 14, memes
+      etiquettes de section que la barre laterale, meme pied que le panneau de saisie.
+
+      Ancree en haut plutot que centree : la liste s'allonge vers le bas sans que le
+      champ de saisie ne bouge sous les doigts.
+    -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.sectionRecherche">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.95" />
+            <Setter Property="Margin" Value="16,12,16,6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+        </Style>
+
+        <Style Selector="Button.resultat /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="CornerRadius" Value="9" />
+        </Style>
+        <Style Selector="Button.resultat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel IsVisible="{Binding IsOpen}">
+        <!-- Le voile ferme la palette au clic, comme une modale. -->
+        <Button Classes="ghost" Background="{DynamicResource ModalScrimBrush}"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                Command="{Binding CloseCommand}" />
+
+        <Border Width="560" VerticalAlignment="Top" Margin="0,110,0,0"
+                CornerRadius="14" ClipToBounds="True"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                BoxShadow="0 30 60 -28 #8C0D1624">
+            <StackPanel>
+
+                <!-- Champ de saisie -->
+                <Grid ColumnDefinitions="Auto,*" Height="54">
+                    <Canvas Width="17" Height="17" Margin="18,0,0,0" VerticalAlignment="Center">
+                        <Ellipse Canvas.Left="1.5" Canvas.Top="1.5" Width="10.5" Height="10.5"
+                                 Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" />
+                        <Path Data="M10.6 10.6 L15.3 15.3" Stroke="{DynamicResource TextMutedBrush}"
+                              StrokeThickness="1.6" StrokeLineCap="Round" />
+                    </Canvas>
+                    <TextBox Name="ChampRecherche" Grid.Column="1" Text="{Binding Query}"
+                             BorderThickness="0" Background="Transparent" FontSize="15"
+                             Padding="11,0,16,0" VerticalContentAlignment="Center"
+                             PlaceholderText="Une date, ou un mot dans vos notes…" />
+                </Grid>
+
+                <Border Height="1" Background="{DynamicResource DividerBrush}" />
+
+                <ScrollViewer MaxHeight="360" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,0,8">
+
+                        <TextBlock Classes="sectionRecherche" Text="JOURNÉES"
+                                   IsVisible="{Binding HasDateResults}" />
+                        <ItemsControl ItemsSource="{Binding DateResults}" Margin="8,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="app:SearchResult">
+                                    <Button Classes="resultat" Padding="10,8"
+                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).SelectCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Medium" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource TextCaptionBrush}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="sectionRecherche" Text="NOTES"
+                                   IsVisible="{Binding HasNoteResults}" />
+                        <ItemsControl ItemsSource="{Binding NoteResults}" Margin="8,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="app:SearchResult">
+                                    <Button Classes="resultat" Padding="10,8"
+                                            Command="{Binding $parent[ItemsControl].((vm:SearchViewModel)DataContext).SelectCommand}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="13.5" FontWeight="Medium"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Title}" FontSize="11.5" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource TextCaptionBrush}" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Aucun résultat" FontSize="13" Margin="16,18"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   IsVisible="{Binding ShowEmptyState}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Height="1" Background="{DynamicResource DividerBrush}" />
+                <TextBlock Text="Entrée pour ouvrir la première journée · Échap pour fermer"
+                           FontSize="11" Margin="16,10" TextAlignment="Center"
+                           Foreground="{DynamicResource TextHintBrush}" />
+            </StackPanel>
+        </Border>
+    </Panel>
+</UserControl>

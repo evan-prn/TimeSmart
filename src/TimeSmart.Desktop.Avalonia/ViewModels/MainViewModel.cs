@@ -50,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject
     public DashboardStatsViewModel Stats { get; } = new();
     public BalanceBreakdownViewModel BalanceBreakdown { get; } = new();
     public BalanceTrendViewModel BalanceTrend { get; } = new();
+    public SearchViewModel Search { get; }
     public DayEntryPanelViewModel DayEntryPanel { get; }
 
     // Exposes pour que la vue puisse lier le toast et la couche de dialogue.
@@ -63,6 +64,7 @@ public sealed partial class MainViewModel : ObservableObject
         UserProfileService userProfileService,
         AppPreferencesService preferencesService,
         WorkDayExportService exportService,
+        SearchService searchService,
         IDialogService dialogService,
         IFileDialogService fileDialogService,
         INotificationService notificationService,
@@ -89,6 +91,9 @@ public sealed partial class MainViewModel : ObservableObject
         // Changer de période ne recharge que le graphe : rien d'autre à l'écran ne
         // dépend de cette sélection.
         BalanceTrend.RangeChanged += async (_, _) => await RefreshTrendAsync();
+
+        Search = new SearchViewModel(searchService);
+        Search.DateSelected += async (_, date) => await GoToDateAsync(date);
     }
 
     [RelayCommand]
@@ -219,6 +224,19 @@ public sealed partial class MainViewModel : ObservableObject
         BalanceTrend.Update(evolution);
         Sidebar.UpdateWeekProgress(weekBreakdown);
         Sidebar.UpdateProfile(profile, schedule.TotalWeeklyDuration);
+    }
+
+    /// <summary>Affiche une journée, en changeant de mois si elle n'est pas à l'écran.</summary>
+    private async Task GoToDateAsync(DateOnly date)
+    {
+        if (date.Year != Year || date.Month != Month)
+        {
+            Year = date.Year;
+            Month = date.Month;
+            await RefreshAllAsync();
+        }
+
+        await DayClickedAsync(date);
     }
 
     private async Task RefreshTrendAsync()

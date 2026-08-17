@@ -17,5 +17,11 @@
          fluide (seule la colonne centrale se resserre). Width et Height restent la taille
          de restauration après un clic sur "Restaurer". -->
 
+    <!-- Le raccourci est porté par la fenêtre et non par la palette : il doit répondre
+         quel que soit l'élément qui a le focus. -->
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+K" Command="{Binding Search.OpenCommand}" />
+    </Window.KeyBindings>
+
     <views:ShellView />
 </Window>
