@@ -6,11 +6,16 @@ public sealed class WorkDayService
 {
     private readonly IWorkDayRepository _workDayRepository;
     private readonly IWeeklyScheduleRepository _scheduleRepository;
+    private readonly IAppPreferencesRepository _preferencesRepository;
 
-    public WorkDayService(IWorkDayRepository workDayRepository, IWeeklyScheduleRepository scheduleRepository)
+    public WorkDayService(
+        IWorkDayRepository workDayRepository,
+        IWeeklyScheduleRepository scheduleRepository,
+        IAppPreferencesRepository preferencesRepository)
     {
         _workDayRepository = workDayRepository;
         _scheduleRepository = scheduleRepository;
+        _preferencesRepository = preferencesRepository;
     }
 
     public async Task<IReadOnlyList<WorkDayCalendarEntry>> GetMonthAsync(int year, int month, CancellationToken cancellationToken = default)
@@ -61,6 +66,13 @@ public sealed class WorkDayService
 
     public async Task SaveDayAsync(DateOnly date, TimeOnly startTime, TimeOnly endTime, TimeSpan breakDuration, string? note, CancellationToken cancellationToken = default)
     {
+        // L'arrondi s'applique ici et non à la saisie : il change la valeur enregistrée,
+        // pas seulement son affichage. Le faire dans l'interface laisserait passer toute
+        // écriture venue d'ailleurs (import, ligne de commande, test).
+        var preferences = await _preferencesRepository.GetAsync(cancellationToken);
+        startTime = preferences.RoundEntryTime(startTime);
+        endTime = preferences.RoundEntryTime(endTime);
+
         var existing = await _workDayRepository.GetByDateAsync(date, cancellationToken);
         if (existing is null)
         {

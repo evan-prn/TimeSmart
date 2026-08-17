@@ -61,6 +61,9 @@ public partial class App : global::Avalonia.Application
                     .GetRequiredService<AppPreferencesService>()
                     .GetAsync().GetAwaiter().GetResult();
                 _host.Services.GetRequiredService<ThemeService>().Apply(preferences);
+                // Fixé avant toute construction de ViewModel, sinon le premier rendu
+                // afficherait des durées au format précédent.
+                DurationFormatter.CurrentFormat = preferences.DurationFormat;
             }
 
             _host.Start();

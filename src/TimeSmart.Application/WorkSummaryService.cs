@@ -7,17 +7,43 @@ public sealed class WorkSummaryService
 {
     private readonly IWorkDayRepository _workDayRepository;
     private readonly IWeeklyScheduleRepository _scheduleRepository;
+    private readonly IAppPreferencesRepository _preferencesRepository;
 
-    public WorkSummaryService(IWorkDayRepository workDayRepository, IWeeklyScheduleRepository scheduleRepository)
+    public WorkSummaryService(
+        IWorkDayRepository workDayRepository,
+        IWeeklyScheduleRepository scheduleRepository,
+        IAppPreferencesRepository preferencesRepository)
     {
         _workDayRepository = workDayRepository;
         _scheduleRepository = scheduleRepository;
+        _preferencesRepository = preferencesRepository;
+    }
+
+    /// <summary>
+    /// Journées entrant dans le calcul du solde, selon le réglage de report mensuel.
+    /// </summary>
+    /// <remarks>
+    /// Report activé : le solde cumule depuis la première saisie, un dépassement de
+    /// mars compense encore un déficit d'octobre. Report désactivé : chaque mois repart
+    /// de zéro, ce qui correspond aux contrats où les heures non reprises sont perdues
+    /// ou payées à la fin du mois.
+    /// </remarks>
+    private async Task<IReadOnlyList<WorkDay>> GetDaysInBalanceScopeAsync(CancellationToken cancellationToken)
+    {
+        var preferences = await _preferencesRepository.GetAsync(cancellationToken);
+        if (preferences.CarryOverBalanceMonthly)
+            return await _workDayRepository.GetAllAsync(cancellationToken);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var monthStart = new DateOnly(today.Year, today.Month, 1);
+        return await _workDayRepository.GetByDateRangeAsync(
+            monthStart, monthStart.AddMonths(1).AddDays(-1), cancellationToken);
     }
 
     public async Task<WorkSummary> GetSummaryAsync(CancellationToken cancellationToken = default)
     {
         var schedule = await _scheduleRepository.GetAsync(cancellationToken);
-        var days = await _workDayRepository.GetAllAsync(cancellationToken);
+        var days = await GetDaysInBalanceScopeAsync(cancellationToken);
 
         var worked = TimeSpan.Zero;
         var overtime = TimeSpan.Zero;
@@ -65,7 +91,9 @@ public sealed class WorkSummaryService
     {
         var summary = await GetSummaryAsync(cancellationToken);
         var schedule = await _scheduleRepository.GetAsync(cancellationToken);
-        var days = await _workDayRepository.GetAllAsync(cancellationToken);
+        // Même périmètre que le solde : afficher « 238 journées » à côté d'un solde
+        // qui n'en compte que 18 serait incohérent.
+        var days = await GetDaysInBalanceScopeAsync(cancellationToken);
 
         DateOnly? firstEntryDate = days.Count > 0 ? days.Min(d => d.Date) : null;
         var incompleteDaysCount = days.Count(day =>

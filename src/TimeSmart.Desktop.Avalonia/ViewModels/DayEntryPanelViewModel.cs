@@ -11,9 +11,15 @@ public sealed partial class DayEntryPanelViewModel : ObservableObject
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
 
+    // Horaire de début proposé pour une journée non saisie, faute de mieux : rien dans
+    // le modèle ne dit à quelle heure Evan commence.
+    private static readonly TimeOnly DebutPropose = new(9, 0);
+    private static readonly TimeOnly DebutPausePropose = new(12, 0);
+
     private readonly WorkDayService _workDayService;
     private readonly INotificationService _notificationService;
     private WorkDayCalendarEntry? _entry;
+    private TimeSpan _defaultBreakDuration = TimeSpan.FromHours(1);
 
     public event EventHandler? DaySaved;
 
@@ -90,6 +96,12 @@ public sealed partial class DayEntryPanelViewModel : ObservableObject
             BreakStartTime = ToDateTime(breakStart);
             BreakEndTime = ToDateTime(breakEnd);
         }
+        else if (entry.ExpectedDuration > TimeSpan.Zero)
+        {
+            // Journée travaillée non saisie : on propose des horaires plutôt qu'un
+            // formulaire vide. C'est ce qu'annonce déjà l'étiquette « Horaires proposés ».
+            ApplyProposedHours(entry.ExpectedDuration);
+        }
         else
         {
             StartTime = null;
@@ -113,6 +125,27 @@ public sealed partial class DayEntryPanelViewModel : ObservableObject
             return;
 
         RecomputeSummary(_entry.ExpectedDuration, TryComputeWorked());
+    }
+
+    /// <summary>Applique la durée de pause choisie dans les réglages.</summary>
+    public void ApplyPreferences(TimeSpan defaultBreakDuration)
+        => _defaultBreakDuration = defaultBreakDuration;
+
+    /// <summary>
+    /// Propose des horaires couvrant exactement la durée attendue du jour.
+    /// </summary>
+    /// <remarks>
+    /// La fin est calculée à partir du début, de la durée prévue et de la pause, et non
+    /// figée à une heure en dur : sur un contrat de 6h le jeudi, une fin fixe produirait
+    /// une proposition en dépassement dès l'ouverture du panneau.
+    /// </remarks>
+    private void ApplyProposedHours(TimeSpan expectedDuration)
+    {
+        var today = DateTime.Today;
+        StartTime = today.Add(DebutPropose.ToTimeSpan());
+        BreakStartTime = today.Add(DebutPausePropose.ToTimeSpan());
+        BreakEndTime = BreakStartTime.Value.Add(_defaultBreakDuration);
+        EndTime = StartTime.Value.Add(expectedDuration).Add(_defaultBreakDuration);
     }
 
     private TimeSpan? TryComputeWorked()
@@ -174,20 +207,16 @@ public sealed partial class DayEntryPanelViewModel : ObservableObject
 
     [RelayCommand]
     private void ApplyStandardPreset()
-    {
-        var today = DateTime.Today;
-        StartTime = today.AddHours(9).AddMinutes(0);
-        BreakStartTime = today.AddHours(12);
-        BreakEndTime = today.AddHours(13);
-        EndTime = today.AddHours(17).AddMinutes(0);
-    }
+        => ApplyProposedHours(_entry?.ExpectedDuration ?? TimeSpan.FromHours(7));
 
     [RelayCommand]
     private void ApplyMorningOnlyPreset()
     {
+        // Demi-journée : pas de pause, la matinée s'arrête à la moitié du temps prévu.
+        var expected = _entry?.ExpectedDuration ?? TimeSpan.FromHours(7);
         var today = DateTime.Today;
-        StartTime = today.AddHours(9).AddMinutes(0);
-        EndTime = today.AddHours(12).AddMinutes(0);
+        StartTime = today.Add(DebutPropose.ToTimeSpan());
+        EndTime = StartTime.Value.Add(expected / 2);
         BreakStartTime = EndTime;
         BreakEndTime = EndTime;
     }

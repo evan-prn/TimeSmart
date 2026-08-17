@@ -35,7 +35,7 @@ public sealed partial class SidebarViewModel : ObservableObject
 
         WeekPercentLabel = $"{Math.Round(percent)} %";
         WeekWorkedLabel = DurationFormatter.FormatWide(week.TotalWorked);
-        WeekContractedLabel = $"/ {(int)week.TotalExpected.TotalHours}h";
+        WeekContractedLabel = $"/ {FormatContrat(week.TotalExpected)}";
         WeekProgressPercent = percent;
 
         var remaining = week.TotalExpected - week.TotalWorked;
@@ -44,11 +44,24 @@ public sealed partial class SidebarViewModel : ObservableObject
             : "Objectif de la semaine atteint";
     }
 
+    /// <summary>
+    /// Écrit une durée de contrat, qui est presque toujours un nombre entier d'heures.
+    /// </summary>
+    /// <remarks>
+    /// La maquette affiche « / 35h », sans les minutes : c'est un repère, pas une mesure.
+    /// On garde cette écriture, sauf en format décimal où « 35h » jurerait à côté des
+    /// « 79,00 » du reste de l'écran.
+    /// </remarks>
+    private static string FormatContrat(TimeSpan contrat) =>
+        DurationFormatter.CurrentFormat == DurationDisplayFormat.Decimal
+            ? DurationFormatter.Format(contrat)
+            : $"{(int)contrat.TotalHours}h";
+
     public void UpdateProfile(UserProfile profile, TimeSpan weeklyContract)
     {
         Initials = profile.Initials;
         FirstName = profile.FirstName;
         FullName = profile.FullName;
-        ContractLabel = $"Contrat {(int)weeklyContract.TotalHours}h / semaine";
+        ContractLabel = $"Contrat {FormatContrat(weeklyContract)} / semaine";
     }
 }

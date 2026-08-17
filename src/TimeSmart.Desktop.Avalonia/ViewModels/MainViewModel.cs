@@ -32,6 +32,16 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private DateOnly? _selectedDate;
 
+    /// <summary>
+    /// Hauteur d'une case du calendrier, pilotée par la densité d'affichage.
+    /// </summary>
+    /// <remarks>
+    /// Portée par le ViewModel plutôt que par une ressource de style : la densité vient
+    /// de la base, et une ressource ne saurait pas d'où lire sa valeur.
+    /// </remarks>
+    [ObservableProperty]
+    private double _calendarCellHeight = 60;
+
     public ObservableCollection<CalendarDayViewModel> CalendarDays { get; } = new();
 
     public SidebarViewModel Sidebar { get; } = new();
@@ -144,6 +154,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     private async Task RefreshAllAsync()
     {
+        // Les préférences d'affichage sont appliquées en tête : tout ce qui suit produit
+        // des libellés déjà mis en forme, il serait trop tard de changer le format après.
+        var preferences = await _preferencesService.GetAsync();
+        DurationFormatter.CurrentFormat = preferences.DurationFormat;
+        CalendarCellHeight = preferences.Density == DisplayDensity.Compact ? 46 : 60;
+        DayEntryPanel.ApplyPreferences(preferences.DefaultBreakDuration);
+
         var frenchCulture = CultureInfo.GetCultureInfo("fr-FR");
         var monthLabel = new DateOnly(Year, Month, 1).ToDateTime(TimeOnly.MinValue).ToString("MMMM yyyy", frenchCulture);
         // La maquette affiche "Août 2026" : le francais ne capitalise pas les mois, la maquette si.
