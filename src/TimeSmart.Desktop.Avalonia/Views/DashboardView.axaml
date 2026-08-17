@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:TimeSmart.Application;assembly=TimeSmart.Application"
              xmlns:views="clr-namespace:TimeSmart.Desktop.Views"
              xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
              x:Class="TimeSmart.Desktop.Views.DashboardView"
@@ -9,6 +10,47 @@
 
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="16" Margin="28,24,28,28">
+
+            <!-- Signalements. Ils apparaissent au-dessus de tout le reste parce qu'ils
+                 demandent une action, contrairement aux indicateurs qui informent. -->
+            <ItemsControl ItemsSource="{Binding Alerts}" IsVisible="{Binding HasAlerts}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="app:AppAlert">
+                        <Border Classes="card" Padding="0" Margin="0,0,0,10" ClipToBounds="True">
+                            <Grid ColumnDefinitions="4,*,Auto,Auto">
+                                <Border Background="{DynamicResource AccentBrush}" />
+
+                                <StackPanel Grid.Column="1" Margin="16,13" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Message}" FontSize="12.5" Margin="0,3,0,0"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </StackPanel>
+
+                                <Button Grid.Column="2" Classes="outline" Height="34" Padding="13,0"
+                                        Margin="0,0,10,0" VerticalAlignment="Center"
+                                        IsVisible="{Binding TargetDate, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).OpenAlertDayCommand}"
+                                        CommandParameter="{Binding}">
+                                    <TextBlock Text="Ouvrir la journée" FontSize="12.5"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextStrongBrush}" />
+                                </Button>
+
+                                <Button Grid.Column="3" Classes="ghost" Width="30" Height="30"
+                                        Margin="0,0,12,0" VerticalAlignment="Center"
+                                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).DismissAlertCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Path Data="M2.6 2.6 L9.4 9.4 M9.4 2.6 L2.6 9.4"
+                                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
+                                          StrokeLineCap="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
             <!-- En-tete -->
             <Grid ColumnDefinitions="*,Auto">

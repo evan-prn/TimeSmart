@@ -36,7 +36,8 @@ public partial class App : global::Avalonia.Application
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "TimeSmart");
             Directory.CreateDirectory(dossierDonnees);
-            var chaineConnexion = $"Data Source={Path.Combine(dossierDonnees, "timesmart.db")}";
+            var cheminBase = Path.Combine(dossierDonnees, "timesmart.db");
+            var chaineConnexion = $"Data Source={cheminBase}";
 
             _host = Host.CreateDefaultBuilder()
                 .ConfigureServices(services =>
@@ -46,6 +47,8 @@ public partial class App : global::Avalonia.Application
                     services.AddSingleton<IFileDialogService, FileDialogService>();
                     services.AddSingleton<INotificationService, ToastNotificationService>();
                     services.AddSingleton(new ThemeService(this));
+                    services.AddScoped(fournisseur => new DatabaseBackupService(
+                        cheminBase, fournisseur.GetRequiredService<AppPreferencesService>()));
                     services.AddSingleton<MainViewModel>();
                     services.AddSingleton<MainWindow>();
                 })
@@ -106,10 +109,42 @@ public partial class App : global::Avalonia.Application
             }
 
             desktop.MainWindow = _host.Services.GetRequiredService<MainWindow>();
-            desktop.ShutdownRequested += (_, _) => _host?.Dispose();
+            // Exit et non ShutdownRequested : ce dernier ne se lève pas quand l'utilisateur
+            // ferme simplement la dernière fenêtre, qui est pourtant le cas courant.
+            desktop.Exit += (_, _) =>
+            {
+                SauvegarderAvantFermeture();
+                _host?.Dispose();
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// Copie la base avant de fermer, si la sauvegarde automatique est active.
+    /// </summary>
+    /// <remarks>
+    /// Attendu de façon bloquante, contrairement au reste : l'événement de fermeture ne
+    /// laisse pas le temps à une continuation de s'exécuter, le processus disparaîtrait
+    /// avant la fin de la copie. Un échec ne doit jamais empêcher l'application de se
+    /// fermer, d'où la capture de toutes les exceptions.
+    /// </remarks>
+    private void SauvegarderAvantFermeture()
+    {
+        try
+        {
+            using var portee = _host!.Services.CreateScope();
+            portee.ServiceProvider
+                .GetRequiredService<DatabaseBackupService>()
+                .SauvegarderSiActifAsync()
+                .GetAwaiter()
+                .GetResult();
+        }
+        catch (Exception ex)
+        {
+            JournaliserErreur(ex);
+        }
     }
 
     /// <summary>Écrit les exports demandés puis quitte, sans ouvrir de fenêtre.</summary>

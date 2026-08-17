@@ -20,11 +20,21 @@ public sealed class FileDialogService : IFileDialogService
     private static Window? FenetrePrincipale =>
         (global::Avalonia.Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 
-    public async Task<string?> AskSaveFilePathAsync(string suggestedName, string extension, string description)
+    public async Task<string?> AskSaveFilePathAsync(
+        string suggestedName, string extension, string description, string? startingDirectory = null)
     {
         var fenetre = FenetrePrincipale;
         if (fenetre is null)
             return null;
+
+        IStorageFolder? depart = null;
+        if (!string.IsNullOrWhiteSpace(startingDirectory))
+        {
+            // Le dossier enregistré peut avoir été supprimé ou déplacé depuis : on le
+            // recrée plutôt que d'ouvrir la boîte n'importe où.
+            Directory.CreateDirectory(startingDirectory);
+            depart = await fenetre.StorageProvider.TryGetFolderFromPathAsync(startingDirectory);
+        }
 
         var fichier = await fenetre.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -32,6 +42,7 @@ public sealed class FileDialogService : IFileDialogService
             SuggestedFileName = suggestedName,
             DefaultExtension = extension,
             ShowOverwritePrompt = true,
+            SuggestedStartLocation = depart,
             FileTypeChoices =
             [
                 new FilePickerFileType(description) { Patterns = [$"*.{extension}"] },

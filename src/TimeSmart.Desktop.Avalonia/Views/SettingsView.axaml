@@ -335,7 +335,8 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Classes="titreReglage" Text="Rappel de saisie quotidien" />
-                                        <TextBlock Classes="sousReglage" Text="Chaque jour travaillé à 18:00" />
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Signalé à l'ouverture, après 18h00, si la journée du jour n'est pas saisie" />
                                     </StackPanel>
                                     <ToggleButton Grid.Column="1" Classes="interrupteur"
                                                   IsChecked="{Binding DailyReminder}" />
@@ -346,13 +347,13 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel VerticalAlignment="Center" MaxWidth="420" HorizontalAlignment="Left">
                                         <TextBlock Classes="titreReglage" Text="Résumé hebdomadaire" />
-                                        <!-- Envoyer un e-mail suppose un serveur d'envoi, que TimeSmart
-                                             n'a pas. Le reglage est conserve et enregistre, mais il faut
-                                             le dire plutot que de laisser croire a un envoi. -->
+                                        <!-- La maquette prevoyait un envoi par e-mail. TimeSmart n'a ni
+                                             serveur ni compte d'envoi, et ne doit pas manipuler
+                                             d'identifiants : le resume est affiche dans l'application. -->
                                         <TextBlock Classes="sousReglage"
-                                                   Text="Le vendredi soir, par e-mail. Nécessite un service d'envoi, non configuré pour l'instant." />
+                                                   Text="Bilan de la semaine écoulée, affiché en début de semaine" />
                                     </StackPanel>
-                                    <ToggleButton Grid.Column="1" Classes="interrupteur" IsEnabled="False"
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur"
                                                   IsChecked="{Binding WeeklySummary}" />
                                 </Grid>
                             </Border>
@@ -361,7 +362,8 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Classes="titreReglage" Text="Alerte solde négatif" />
-                                        <TextBlock Classes="sousReglage" Text="Dès que le solde passe sous −04h 00" />
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Signalée à l'ouverture quand le solde passe sous −04h00" />
                                     </StackPanel>
                                     <ToggleButton Grid.Column="1" Classes="interrupteur"
                                                   IsChecked="{Binding NegativeBalanceAlert}" />
@@ -372,7 +374,8 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Classes="titreReglage" Text="Journée oubliée" />
-                                        <TextBlock Classes="sousReglage" Text="Signaler les journées travaillées sans saisie" />
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Signale les journées travaillées des trois dernières semaines restées sans saisie" />
                                     </StackPanel>
                                     <ToggleButton Grid.Column="1" Classes="interrupteur"
                                                   IsChecked="{Binding ForgottenDayAlert}" />
@@ -533,7 +536,8 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Classes="titreReglage" Text="Sauvegarde automatique" />
-                                        <TextBlock Classes="sousReglage" Text="Copie de la base à chaque fermeture" />
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Copie de la base à chaque fermeture, dans un sous-dossier « sauvegardes » du dossier d'export. Les dix dernières sont conservées." />
                                     </StackPanel>
                                     <ToggleButton Grid.Column="1" Classes="interrupteur"
                                                   IsChecked="{Binding AutoBackup}" />
@@ -544,6 +548,8 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <StackPanel VerticalAlignment="Center" MaxWidth="420" HorizontalAlignment="Left">
                                         <TextBlock Classes="titreReglage" Text="Dossier d'export" />
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Emplacement proposé pour les exports et les sauvegardes" />
                                         <TextBlock Classes="mono sousReglage" Text="{Binding ExportDirectory}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>

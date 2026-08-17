@@ -352,7 +352,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         var chemin = await _fileDialogService.AskSaveFilePathAsync(
-            $"TimeSmart-{DateTime.Today:yyyy-MM-dd}", "csv", "Fichier CSV");
+            $"TimeSmart-{DateTime.Today:yyyy-MM-dd}", "csv", "Fichier CSV", ExportDirectory);
         if (chemin is null)
             return;
 
@@ -391,7 +391,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         var lignes = await _exportService.GetMonthRowsAsync(mois.Year, mois.Month);
         var chemin = await _fileDialogService.AskSaveFilePathAsync(
-            $"TimeSmart-{mois:yyyy-MM}", "pdf", "Document PDF");
+            $"TimeSmart-{mois:yyyy-MM}", "pdf", "Document PDF", ExportDirectory);
         if (chemin is null)
             return;
 

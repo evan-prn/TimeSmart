@@ -17,6 +17,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly UserProfileService _userProfileService;
     private readonly AppPreferencesService _preferencesService;
     private readonly WorkDayExportService _exportService;
+    private readonly AlertService _alertService;
     private readonly IDialogService _dialogService;
     private readonly IFileDialogService _fileDialogService;
     private readonly INotificationService _notificationService;
@@ -53,6 +54,38 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isMonthDeltaPositive = true;
 
     public ObservableCollection<CalendarDayViewModel> CalendarDays { get; } = new();
+
+    /// <summary>
+    /// Signalements affichés en haut du tableau de bord.
+    /// </summary>
+    /// <remarks>
+    /// Recalculés à chaque rafraîchissement : saisir une journée oubliée doit faire
+    /// disparaître l'alerte qui la signalait, sans avoir à rouvrir l'application.
+    /// </remarks>
+    public ObservableCollection<AppAlert> Alerts { get; } = new();
+
+    public bool HasAlerts => Alerts.Count > 0;
+
+    /// <summary>Alertes masquées pour cette session, pour ne pas les réafficher en boucle.</summary>
+    private readonly HashSet<AlertKind> _alertesMasquees = [];
+
+    [RelayCommand]
+    private void DismissAlert(AppAlert? alert)
+    {
+        if (alert is null)
+            return;
+
+        _alertesMasquees.Add(alert.Kind);
+        Alerts.Remove(alert);
+        OnPropertyChanged(nameof(HasAlerts));
+    }
+
+    [RelayCommand]
+    private async Task OpenAlertDayAsync(AppAlert? alert)
+    {
+        if (alert?.TargetDate is { } date)
+            await GoToDateAsync(date);
+    }
 
     public SidebarViewModel Sidebar { get; } = new();
     public DashboardStatsViewModel Stats { get; } = new();
@@ -92,6 +125,7 @@ public sealed partial class MainViewModel : ObservableObject
         WorkDayExportService exportService,
         SearchService searchService,
         WorkStatisticsService statisticsService,
+        AlertService alertService,
         IDialogService dialogService,
         IFileDialogService fileDialogService,
         INotificationService notificationService,
@@ -103,6 +137,7 @@ public sealed partial class MainViewModel : ObservableObject
         _userProfileService = userProfileService;
         _preferencesService = preferencesService;
         _exportService = exportService;
+        _alertService = alertService;
         _dialogService = dialogService;
         _fileDialogService = fileDialogService;
         _notificationService = notificationService;
@@ -270,6 +305,8 @@ public sealed partial class MainViewModel : ObservableObject
 
         var typicalDayDuration = ComputeTypicalDayDuration(schedule);
 
+        await RefreshAlertsAsync();
+
         Stats.Update(stats, typicalDayDuration);
         BalanceBreakdown.Update(stats);
         BalanceTrend.Update(evolution);
@@ -310,6 +347,17 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         await DayClickedAsync(date);
+    }
+
+    private async Task RefreshAlertsAsync()
+    {
+        var alertes = await _alertService.GetAlertsAsync();
+
+        Alerts.Clear();
+        foreach (var alerte in alertes.Where(a => !_alertesMasquees.Contains(a.Kind)))
+            Alerts.Add(alerte);
+
+        OnPropertyChanged(nameof(HasAlerts));
     }
 
     private async Task RefreshTrendAsync()
