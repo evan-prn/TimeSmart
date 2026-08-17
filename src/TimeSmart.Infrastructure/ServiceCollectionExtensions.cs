@@ -9,9 +9,16 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddTimeSmartInfrastructure(this IServiceCollection services, string sqliteConnectionString)
     {
         services.AddDbContext<TimeSmartDbContext>(options => options.UseSqlite(sqliteConnectionString));
-        services.AddScoped<ITimeEntryRepository, TimeEntryRepository>();
+        services.AddScoped<IWorkDayRepository, WorkDayRepository>();
+        services.AddScoped<IWeeklyScheduleRepository, WeeklyScheduleRepository>();
+        services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+        services.AddScoped<IAppPreferencesRepository, AppPreferencesRepository>();
         services.AddSingleton(TimeProvider.System);
-        services.AddScoped<TimeTrackingService>();
+        services.AddScoped<WorkDayService>();
+        services.AddScoped<WorkScheduleService>();
+        services.AddScoped<WorkSummaryService>();
+        services.AddScoped<UserProfileService>();
+        services.AddScoped<AppPreferencesService>();
         return services;
     }
 }
