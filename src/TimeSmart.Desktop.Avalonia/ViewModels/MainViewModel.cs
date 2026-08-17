@@ -49,7 +49,7 @@ public sealed partial class MainViewModel : ObservableObject
     public SidebarViewModel Sidebar { get; } = new();
     public DashboardStatsViewModel Stats { get; } = new();
     public BalanceBreakdownViewModel BalanceBreakdown { get; } = new();
-    public WeeklyEvolutionViewModel WeeklyEvolution { get; } = new();
+    public BalanceTrendViewModel BalanceTrend { get; } = new();
     public DayEntryPanelViewModel DayEntryPanel { get; }
 
     // Exposes pour que la vue puisse lier le toast et la couche de dialogue.
@@ -85,6 +85,10 @@ public sealed partial class MainViewModel : ObservableObject
 
         DayEntryPanel = new DayEntryPanelViewModel(workDayService, notificationService);
         DayEntryPanel.DaySaved += async (_, _) => await RefreshAllAsync();
+
+        // Changer de période ne recharge que le graphe : rien d'autre à l'écran ne
+        // dépend de cette sélection.
+        BalanceTrend.RangeChanged += async (_, _) => await RefreshTrendAsync();
     }
 
     [RelayCommand]
@@ -206,15 +210,21 @@ public sealed partial class MainViewModel : ObservableObject
         var profile = await _userProfileService.GetAsync();
         var stats = await _workSummaryService.GetDashboardStatsAsync();
         var weekBreakdown = await _workSummaryService.GetWeeklyBreakdownAsync(today);
-        var evolution = await _workSummaryService.GetWeeklyEvolutionAsync();
+        var evolution = await _workSummaryService.GetBalanceTrendAsync(BalanceTrend.Range);
 
         var typicalDayDuration = ComputeTypicalDayDuration(schedule);
 
         Stats.Update(stats, typicalDayDuration);
         BalanceBreakdown.Update(stats);
-        WeeklyEvolution.Update(evolution);
+        BalanceTrend.Update(evolution);
         Sidebar.UpdateWeekProgress(weekBreakdown);
         Sidebar.UpdateProfile(profile, schedule.TotalWeeklyDuration);
+    }
+
+    private async Task RefreshTrendAsync()
+    {
+        var evolution = await _workSummaryService.GetBalanceTrendAsync(BalanceTrend.Range);
+        BalanceTrend.Update(evolution);
     }
 
     private static TimeSpan ComputeTypicalDayDuration(WeeklySchedule schedule)

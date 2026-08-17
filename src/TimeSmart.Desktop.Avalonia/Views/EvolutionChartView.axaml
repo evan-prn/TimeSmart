@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
              x:Class="TimeSmart.Desktop.Views.EvolutionChartView"
-             x:DataType="vm:WeeklyEvolutionViewModel">
+             x:DataType="vm:BalanceTrendViewModel">
 
     <!-- Evolution hebdomadaire du solde. Le trace reserve 100 points au-dessus de l'axe
          et 50 en dessous, comme la maquette : un solde positif se lit de plus loin. -->
@@ -57,19 +57,17 @@
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="Évolution du solde" FontSize="13.5" FontWeight="SemiBold"
                            VerticalAlignment="Center" />
-                <Border Grid.Column="1" CornerRadius="9" Padding="2"
-                        Background="{DynamicResource HoverSurfaceBrush}">
+                <Border Grid.Column="1" Classes="segments" CornerRadius="9">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                        <Border CornerRadius="7" Padding="10,4" Background="{DynamicResource SurfaceBrush}"
-                                BoxShadow="0 1 2 0 #1410171F">
-                            <TextBlock Text="8 sem." FontSize="11.5" FontWeight="SemiBold" />
-                        </Border>
-                        <Border CornerRadius="7" Padding="10,4">
-                            <TextBlock Classes="periode" Text="3 mois" />
-                        </Border>
-                        <Border CornerRadius="7" Padding="10,4">
-                            <TextBlock Classes="periode" Text="Année" />
-                        </Border>
+                        <RadioButton Classes="segment" GroupName="periode" IsChecked="{Binding IsEightWeeks}">
+                            <TextBlock Text="8 sem." />
+                        </RadioButton>
+                        <RadioButton Classes="segment" GroupName="periode" IsChecked="{Binding IsThreeMonths}">
+                            <TextBlock Text="3 mois" />
+                        </RadioButton>
+                        <RadioButton Classes="segment" GroupName="periode" IsChecked="{Binding IsYear}">
+                            <TextBlock Text="Année" />
+                        </RadioButton>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -77,11 +75,13 @@
             <Grid ColumnDefinitions="34,12,*" Margin="0,14,0,0">
 
                 <!-- Graduations -->
+                <!-- Les graduations suivent l'échelle calculée sur la série : figées, elles
+                     mentiraient dès que les soldes dépassent la plage de la maquette. -->
                 <Grid Grid.Column="0" Height="150" RowDefinitions="*,*,*,Auto">
-                    <TextBlock Classes="axe" Text="+10h" VerticalAlignment="Top" />
-                    <TextBlock Grid.Row="1" Classes="axe" Text="+5h" VerticalAlignment="Top" />
+                    <TextBlock Classes="axe" Text="{Binding AxisTopLabel}" VerticalAlignment="Top" />
+                    <TextBlock Grid.Row="1" Classes="axe" Text="{Binding AxisMidLabel}" VerticalAlignment="Top" />
                     <TextBlock Grid.Row="2" Classes="axe" Text="0" VerticalAlignment="Top" />
-                    <TextBlock Grid.Row="3" Classes="axe" Text="−5h" Margin="0,0,0,2" />
+                    <TextBlock Grid.Row="3" Classes="axe" Text="{Binding AxisBottomLabel}" Margin="0,0,0,2" />
                 </Grid>
 
                 <StackPanel Grid.Column="2">
@@ -101,7 +101,7 @@
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:WeeklyEvolutionBarViewModel">
+                                <DataTemplate x:DataType="vm:BalanceTrendBarViewModel">
                                     <Grid RowDefinitions="100,50" Margin="5,0">
                                         <!-- Zone positive : la barre pousse vers le haut depuis l'axe. -->
                                         <Grid Grid.Row="0" ColumnDefinitions="21*,58*,21*">
@@ -109,7 +109,7 @@
                                                     VerticalAlignment="Bottom"
                                                     Height="{Binding PositiveBarHeight}"
                                                     CornerRadius="5,5,2,2"
-                                                    Classes.courante="{Binding IsCurrentWeek}" />
+                                                    Classes.courante="{Binding IsCurrentPeriod}" />
                                         </Grid>
 
                                         <!-- Zone negative : la barre descend sous l'axe. -->
@@ -118,7 +118,7 @@
                                                     VerticalAlignment="Top"
                                                     Height="{Binding NegativeBarHeight}"
                                                     CornerRadius="2,2,5,5"
-                                                    Classes.courante="{Binding IsCurrentWeek}" />
+                                                    Classes.courante="{Binding IsCurrentPeriod}" />
                                         </Grid>
 
                                         <!-- Etiquette de la semaine en cours uniquement. -->
@@ -128,7 +128,7 @@
                                              rognante, sans quoi la mesure tronquerait le texte. -->
                                         <Panel Grid.Row="0" Width="120" HorizontalAlignment="Center"
                                                VerticalAlignment="Top" ClipToBounds="False"
-                                               IsVisible="{Binding IsCurrentWeek}">
+                                               IsVisible="{Binding IsCurrentPeriod}">
                                             <Border Classes="jeton" CornerRadius="7" Padding="7,3"
                                                     HorizontalAlignment="Center" VerticalAlignment="Top"
                                                     Margin="{Binding ChipMargin}"
@@ -151,9 +151,9 @@
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:WeeklyEvolutionBarViewModel">
-                                <TextBlock Classes="semaine" Text="{Binding WeekLabel}" Margin="5,0"
-                                           Classes.courante="{Binding IsCurrentWeek}" />
+                            <DataTemplate x:DataType="vm:BalanceTrendBarViewModel">
+                                <TextBlock Classes="semaine" Text="{Binding Label}" Margin="5,0"
+                                           Classes.courante="{Binding IsCurrentPeriod}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

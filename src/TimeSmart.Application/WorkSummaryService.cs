@@ -5,6 +5,8 @@ namespace TimeSmart.Application;
 
 public sealed class WorkSummaryService
 {
+    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+
     private readonly IWorkDayRepository _workDayRepository;
     private readonly IWeeklyScheduleRepository _scheduleRepository;
     private readonly IAppPreferencesRepository _preferencesRepository;
@@ -115,26 +117,76 @@ public sealed class WorkSummaryService
             summary.Balance >= TimeSpan.Zero);
     }
 
-    public async Task<IReadOnlyList<WeekBalancePoint>> GetWeeklyEvolutionAsync(int weekCount = 8, CancellationToken cancellationToken = default)
+    /// <summary>Évolution du solde sur la période demandée, en semaines ou en mois.</summary>
+    public async Task<IReadOnlyList<BalanceTrendPoint>> GetBalanceTrendAsync(
+        BalanceTrendRange range, CancellationToken cancellationToken = default)
     {
         var schedule = await _scheduleRepository.GetAsync(cancellationToken);
-        var currentWeekStart = GetMondayOfWeek(DateOnly.FromDateTime(DateTime.Today));
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        return range switch
+        {
+            BalanceTrendRange.Year => await MonthlyTrendAsync(schedule, today, 12, cancellationToken),
+            BalanceTrendRange.ThreeMonths => await WeeklyTrendAsync(schedule, today, 13, cancellationToken),
+            _ => await WeeklyTrendAsync(schedule, today, 8, cancellationToken),
+        };
+    }
+
+    private async Task<IReadOnlyList<BalanceTrendPoint>> WeeklyTrendAsync(
+        WeeklySchedule schedule, DateOnly today, int weekCount, CancellationToken cancellationToken)
+    {
+        var currentWeekStart = GetMondayOfWeek(today);
         var firstWeekStart = currentWeekStart.AddDays(-7 * (weekCount - 1));
 
-        var days = await _workDayRepository.GetByDateRangeAsync(firstWeekStart, currentWeekStart.AddDays(6), cancellationToken);
+        var days = await _workDayRepository.GetByDateRangeAsync(
+            firstWeekStart, currentWeekStart.AddDays(6), cancellationToken);
         var byDate = days.ToDictionary(d => d.Date);
 
-        var result = new List<WeekBalancePoint>();
+        var result = new List<BalanceTrendPoint>(weekCount);
         for (var i = 0; i < weekCount; i++)
         {
             var weekStart = firstWeekStart.AddDays(7 * i);
             var totals = ComputeWeekTotals(byDate, schedule, weekStart);
-            var weekStartDateTime = weekStart.ToDateTime(TimeOnly.MinValue);
-            result.Add(new WeekBalancePoint(
-                ISOWeek.GetYear(weekStartDateTime),
-                ISOWeek.GetWeekOfYear(weekStartDateTime),
-                weekStart,
-                totals.Overtime - totals.Owed));
+            var semaine = ISOWeek.GetWeekOfYear(weekStart.ToDateTime(TimeOnly.MinValue));
+            result.Add(new BalanceTrendPoint($"S{semaine:00}", weekStart, totals.Overtime - totals.Owed));
+        }
+
+        return result;
+    }
+
+    private async Task<IReadOnlyList<BalanceTrendPoint>> MonthlyTrendAsync(
+        WeeklySchedule schedule, DateOnly today, int monthCount, CancellationToken cancellationToken)
+    {
+        var currentMonthStart = new DateOnly(today.Year, today.Month, 1);
+        var firstMonthStart = currentMonthStart.AddMonths(-(monthCount - 1));
+
+        var days = await _workDayRepository.GetByDateRangeAsync(
+            firstMonthStart, currentMonthStart.AddMonths(1).AddDays(-1), cancellationToken);
+        var byDate = days.ToDictionary(d => d.Date);
+
+        var result = new List<BalanceTrendPoint>(monthCount);
+        for (var i = 0; i < monthCount; i++)
+        {
+            var monthStart = firstMonthStart.AddMonths(i);
+            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+
+            var overtime = TimeSpan.Zero;
+            var owed = TimeSpan.Zero;
+            for (var date = monthStart; date <= monthEnd; date = date.AddDays(1))
+            {
+                var expected = schedule.GetExpectedDuration(date.DayOfWeek);
+                if (!byDate.TryGetValue(date, out var day))
+                    continue;
+
+                var worked = day.WorkedDuration;
+                if (worked > expected) overtime += worked - expected;
+                else if (worked < expected) owed += expected - worked;
+            }
+
+            // Trois lettres suffisent : douze mois écrits en entier ne tiendraient pas
+            // dans la largeur du graphe.
+            var libelle = monthStart.ToDateTime(TimeOnly.MinValue).ToString("MMM", French);
+            result.Add(new BalanceTrendPoint(libelle.TrimEnd('.'), monthStart, overtime - owed));
         }
 
         return result;

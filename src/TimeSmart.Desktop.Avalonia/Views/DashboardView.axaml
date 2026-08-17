@@ -58,7 +58,7 @@
 
             <Grid ColumnDefinitions="340,14,*">
                 <views:BalanceBreakdownView Grid.Column="0" DataContext="{Binding BalanceBreakdown}" />
-                <views:EvolutionChartView Grid.Column="2" DataContext="{Binding WeeklyEvolution}" />
+                <views:EvolutionChartView Grid.Column="2" DataContext="{Binding BalanceTrend}" />
             </Grid>
         </StackPanel>
     </ScrollViewer>

@@ -100,7 +100,7 @@ public partial class App : global::Avalonia.Application
                 if (CaptureHorsEcran.AccentDemande(arguments) is { } accentForce)
                     apparence.ApplyAccent(accentForce);
 
-                LancerCapture(desktop, cheminCapture, CaptureHorsEcran.OngletParametres(arguments));
+                LancerCapture(desktop, cheminCapture, CaptureHorsEcran.OngletParametres(arguments), arguments);
                 base.OnFrameworkInitializationCompleted();
                 return;
             }
@@ -160,7 +160,9 @@ public partial class App : global::Avalonia.Application
     }
 
     /// <summary>Rend la coque dans un fichier puis quitte, sans jamais ouvrir de fenêtre.</summary>
-    private void LancerCapture(IClassicDesktopStyleApplicationLifetime desktop, string chemin, string? ongletParametres)
+    private void LancerCapture(
+        IClassicDesktopStyleApplicationLifetime desktop, string chemin, string? ongletParametres,
+        string[] desktopArgs)
     {
         // Sans fenêtre, le mode d'arrêt par défaut (à la fermeture de la dernière fenêtre)
         // ne s'appliquerait jamais : on prend la main sur l'arrêt.
@@ -176,6 +178,24 @@ public partial class App : global::Avalonia.Application
             {
                 var modele = _host!.Services.GetRequiredService<MainViewModel>();
                 await modele.LoadedCommand.ExecuteAsync(null);
+
+                // Rend chaque période du graphe sans clic. On écrit la propriété que le
+                // bouton radio pilote, et non le champ sous-jacent : c'est ainsi tout
+                // l'enchaînement sélection, événement et rechargement qui est éprouvé,
+                // et pas seulement l'affichage.
+                if (CaptureHorsEcran.Valeur(desktopArgs, "--periode") is { } periode)
+                {
+                    switch (periode)
+                    {
+                        case "3mois": modele.BalanceTrend.IsThreeMonths = true; break;
+                        case "annee": modele.BalanceTrend.IsYear = true; break;
+                        default: modele.BalanceTrend.IsEightWeeks = true; break;
+                    }
+
+                    // Le rechargement est déclenché par un gestionnaire asynchrone : on
+                    // lui laisse le temps d'aboutir avant de rendre l'image.
+                    await Task.Delay(250);
+                }
 
                 if (ongletParametres is not null)
                 {
