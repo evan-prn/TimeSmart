@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Le namespace "TimeSmart.Desktop.Avalonia" masquerait le namespace racine "Avalonia" :
+         toute référence à Avalonia.Controls y serait résolue en TimeSmart.Desktop.Avalonia.Controls.
+         On garde donc le namespace du projet WPF, ce qui permet aussi de porter les ViewModels
+         sans les réécrire. -->
+    <RootNamespace>TimeSmart.Desktop</RootNamespace>
+    <AssemblyName>TimeSmart.Desktop.Avalonia</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Polices Figtree et Geist Mono embarquees : l'application doit rendre la typographie
+         de la maquette sur un poste ou elles ne sont pas installees. -->
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TimeSmart.Application\TimeSmart.Application.csproj" />
+    <ProjectReference Include="..\TimeSmart.Infrastructure\TimeSmart.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Headless" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.1" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+  </ItemGroup>
+
+</Project>

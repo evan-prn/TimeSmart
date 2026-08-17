@@ -1,0 +1,609 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:TimeSmart.Desktop.Converters"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <!--
+      Fenetre Paramètres : rail de 236 a gauche, contenu defilant a droite.
+
+      Deux ecarts assumes par rapport a la maquette :
+      l'onglet Horaires expose une duree par jour au lieu d'une valeur unique, parce que
+      le modele sait le faire et que l'y reduire appauvrirait l'application ; et l'entree
+      "Deconnexion" est retiree, TimeSmart n'ayant pas de comptes.
+    -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.titreReglage">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.sousReglage">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextCaptionBrush}" />
+        </Style>
+        <Style Selector="TextBlock.etiquetteChamp">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <!-- Chaque reglage est une ligne separee d'un filet, comme dans la maquette. -->
+        <Style Selector="Border.ligneReglage">
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerSoftBrush}" />
+            <Setter Property="Padding" Value="0,18" />
+        </Style>
+        <Style Selector="Border.ligneReglage.derniere">
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Width="960" Height="648" CornerRadius="16" ClipToBounds="True"
+            Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource ModalBorderBrush}" BorderThickness="1"
+            BoxShadow="0 48 90 -40 #8C0D1624">
+        <Grid ColumnDefinitions="236,*">
+
+            <!-- ===================== Rail des onglets ===================== -->
+            <Border Grid.Column="0" Padding="12,20,12,14"
+                    Background="{DynamicResource ModalSidebarBackgroundBrush}"
+                    BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                    <StackPanel Grid.Row="0" Margin="8,0,8,14">
+                        <TextBlock Text="Paramètres" FontSize="16" FontWeight="Bold" LetterSpacing="-0.3" />
+                        <TextBlock Text="Compte et préférences" FontSize="11.5" Margin="0,3,0,0"
+                                   Foreground="{DynamicResource TextCaptionBrush}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="2">
+                        <Button Classes="ongletParam" Height="36" Padding="8,0"
+                                Classes.actif="{Binding IsProfileTab}"
+                                Command="{Binding SelectTabCommand}" CommandParameter="profil">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Canvas Width="15" Height="15" VerticalAlignment="Center">
+                                    <Path Data="M8 2.9 A2.7 2.7 0 1 1 7.99 2.9 Z" StrokeThickness="1.4" />
+                                    <Path Data="M2.9 13.6 C3.5 11.1 5.5 9.7 8 9.7 C10.5 9.7 12.5 11.1 13.1 13.6"
+                                          StrokeThickness="1.4" StrokeLineCap="Round" />
+                                </Canvas>
+                                <TextBlock Text="Profil" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="ongletParam" Height="36" Padding="8,0"
+                                Classes.actif="{Binding IsScheduleTab}"
+                                Command="{Binding SelectTabCommand}" CommandParameter="horaires">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Canvas Width="15" Height="15" VerticalAlignment="Center">
+                                    <Path Data="M8 1.8 A6.2 6.2 0 1 1 7.99 1.8 Z" StrokeThickness="1.4" />
+                                    <Path Data="M8 4.6 V8 L10.6 9.7" StrokeThickness="1.4" StrokeLineCap="Round" />
+                                </Canvas>
+                                <TextBlock Text="Horaires de travail" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="ongletParam" Height="36" Padding="8,0"
+                                Classes.actif="{Binding IsNotificationsTab}"
+                                Command="{Binding SelectTabCommand}" CommandParameter="notifs">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Canvas Width="15" Height="15" VerticalAlignment="Center">
+                                    <Path Data="M4 7 A4 4 0 0 1 12 7 C12 10 13.2 11.2 13.2 11.2 H2.8 C2.8 11.2 4 10 4 7 Z"
+                                          StrokeThickness="1.4" StrokeJoin="Round" />
+                                    <Path Data="M6.6 13.2 A1.6 1.6 0 0 0 9.4 13.2" StrokeThickness="1.4" StrokeLineCap="Round" />
+                                </Canvas>
+                                <TextBlock Text="Notifications" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="ongletParam" Height="36" Padding="8,0"
+                                Classes.actif="{Binding IsAppearanceTab}"
+                                Command="{Binding SelectTabCommand}" CommandParameter="apparence">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Canvas Width="15" Height="15" VerticalAlignment="Center">
+                                    <Path Data="M8 1.8 A6.2 6.2 0 1 1 7.99 1.8 Z" StrokeThickness="1.4" />
+                                    <Path Data="M8 1.8 V14.2" StrokeThickness="1.4" />
+                                </Canvas>
+                                <TextBlock Text="Apparence" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="ongletParam" Height="36" Padding="8,0"
+                                Classes.actif="{Binding IsDataTab}"
+                                Command="{Binding SelectTabCommand}" CommandParameter="donnees">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Canvas Width="15" Height="15" VerticalAlignment="Center">
+                                    <Path Data="M2.6 4 A5.4 2.2 0 1 1 13.4 4 A5.4 2.2 0 1 1 2.6 4 Z" StrokeThickness="1.4" />
+                                    <Path Data="M2.6 4 V12 C2.6 13.2 5 14.2 8 14.2 C11 14.2 13.4 13.2 13.4 12 V4"
+                                          StrokeThickness="1.4" StrokeLineCap="Round" />
+                                    <Path Data="M2.6 8.2 C2.6 9.4 5 10.4 8 10.4 C11 10.4 13.4 9.4 13.4 8.2"
+                                          StrokeThickness="1.4" />
+                                </Canvas>
+                                <TextBlock Text="Données" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="TimeSmart · données locales" FontSize="10.5"
+                               Margin="8,0,8,0" Foreground="{DynamicResource TextVersionBrush}" />
+                </Grid>
+            </Border>
+
+            <!-- ===================== Contenu ===================== -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+
+                <Border Grid.Row="0" Padding="24,20,24,16" BorderThickness="0,0,0,1"
+                        BorderBrush="{DynamicResource DividerBrush}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="{Binding TabTitle}" FontSize="16.5" FontWeight="SemiBold"
+                                       LetterSpacing="-0.3" />
+                            <TextBlock Text="{Binding TabSubtitle}" FontSize="12.5" Margin="0,3,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="ghost" Width="30" Height="30"
+                                VerticalAlignment="Top" Command="{Binding CancelCommand}">
+                            <Path Data="M2.6 2.6 L9.4 9.4 M9.4 2.6 L2.6 9.4"
+                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.7"
+                                  StrokeLineCap="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" Padding="24,6,24,20" HorizontalScrollBarVisibility="Disabled">
+                    <Panel>
+
+                        <!-- ===== Profil ===== -->
+                        <StackPanel IsVisible="{Binding IsProfileTab}">
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="56" Height="56" CornerRadius="16"
+                                            Background="{DynamicResource AccentSoftBrush}">
+                                        <TextBlock Text="{Binding Initials}" FontSize="19" FontWeight="Bold"
+                                                   LetterSpacing="0.4" Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FullName}" FontSize="14" FontWeight="SemiBold" />
+                                        <!-- La maquette propose d'importer une photo. Rien ne sait la
+                                             stocker : on affiche ce que l'avatar represente reellement. -->
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Vos initiales, calculées à partir du prénom et du nom" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,14,*" RowDefinitions="Auto,14,Auto" Margin="0,18,0,6">
+                                <StackPanel Grid.Row="0" Grid.Column="0">
+                                    <TextBlock Classes="etiquetteChamp" Text="Prénom" />
+                                    <TextBox Classes="field" Height="40" Padding="11,0" FontSize="13.5"
+                                             VerticalContentAlignment="Center" Text="{Binding FirstName}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="2">
+                                    <TextBlock Classes="etiquetteChamp" Text="Nom" />
+                                    <TextBox Classes="field" Height="40" Padding="11,0" FontSize="13.5"
+                                             VerticalContentAlignment="Center" Text="{Binding LastName}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="0">
+                                    <TextBlock Classes="etiquetteChamp" Text="Adresse e-mail" />
+                                    <TextBox Classes="field" Height="40" Padding="11,0" FontSize="13.5"
+                                             VerticalContentAlignment="Center" Text="{Binding Email}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="2">
+                                    <TextBlock Classes="etiquetteChamp" Text="Poste" />
+                                    <TextBox Classes="field" Height="40" Padding="11,0" FontSize="13.5"
+                                             VerticalContentAlignment="Center" Text="{Binding JobTitle}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Classes="ligneReglage derniere" BorderThickness="0,1,0,0"
+                                    BorderBrush="{DynamicResource DividerSoftBrush}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Fuseau horaire" />
+                                        <TextBlock Classes="sousReglage" Text="Utilisé pour horodater vos saisies" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="320" Height="38"
+                                              VerticalAlignment="Center" FontSize="12.5"
+                                              ItemsSource="{Binding TimeZones}"
+                                              SelectedItem="{Binding SelectedTimeZone}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="sys:TimeZoneInfo">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12.5" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Horaires ===== -->
+                        <StackPanel IsVisible="{Binding IsScheduleTab}">
+                            <Border Classes="ligneReglage">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Classes="titreReglage" Text="Durée prévue par jour" />
+                                            <TextBlock Classes="sousReglage"
+                                                       Text="Base de calcul des heures supplémentaires. Mettre zéro pour un jour de repos." />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="mono" VerticalAlignment="Center"
+                                                   FontSize="12.5" Text="{Binding WeeklyTotalLabel}"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Grid>
+
+                                    <ItemsControl ItemsSource="{Binding Days}" Margin="0,12,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:DayScheduleViewModel">
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                                                    <TextBlock Text="{Binding DayLabel}" FontSize="13"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextBodyBrush}" />
+                                                    <Border Grid.Column="1" Height="34" CornerRadius="9"
+                                                            ClipToBounds="True" BorderThickness="1"
+                                                            BorderBrush="{DynamicResource ButtonBorderBrush}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Button Classes="ghost" Width="34"
+                                                                    Command="{Binding DecreaseCommand}">
+                                                                <TextBlock Text="−" FontSize="15"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="{DynamicResource TextStrongBrush}" />
+                                                            </Button>
+                                                            <Border Width="72" BorderThickness="1,0"
+                                                                    BorderBrush="{DynamicResource DividerBrush}">
+                                                                <TextBlock Classes="mono" Text="{Binding DurationLabel}"
+                                                                           FontSize="13" FontWeight="Medium"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <Button Classes="ghost" Width="34"
+                                                                    Command="{Binding IncreaseCommand}">
+                                                                <TextBlock Text="+" FontSize="15"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"
+                                                                           Foreground="{DynamicResource TextStrongBrush}" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Pause déjeuner par défaut" />
+                                        <TextBlock Classes="sousReglage" Text="Préremplie à chaque nouvelle journée" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                                VerticalAlignment="Center">
+                                        <TextBox Classes="field" Width="68" Height="38" Padding="10,0"
+                                                 FontFamily="{StaticResource FontMono}" FontSize="13.5"
+                                                 TextAlignment="Center" VerticalContentAlignment="Center"
+                                                 Text="{Binding DefaultBreakMinutes}" />
+                                        <TextBlock Text="minutes" FontSize="12.5" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Arrondi des saisies" />
+                                        <TextBlock Classes="sousReglage" Text="Appliqué au début et à la fin de journée" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="segments">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <RadioButton Classes="segment" GroupName="arrondi" IsChecked="{Binding IsRounding1}">
+                                                <TextBlock Text="1 min" />
+                                            </RadioButton>
+                                            <RadioButton Classes="segment" GroupName="arrondi" IsChecked="{Binding IsRounding5}">
+                                                <TextBlock Text="5 min" />
+                                            </RadioButton>
+                                            <RadioButton Classes="segment" GroupName="arrondi" IsChecked="{Binding IsRounding15}">
+                                                <TextBlock Text="15 min" />
+                                            </RadioButton>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage derniere">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Reporter le solde chaque mois" />
+                                        <TextBlock Classes="sousReglage" Text="Le solde restant s'ajoute au mois suivant" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur"
+                                                  IsChecked="{Binding CarryOverBalance}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Notifications ===== -->
+                        <StackPanel IsVisible="{Binding IsNotificationsTab}">
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Rappel de saisie quotidien" />
+                                        <TextBlock Classes="sousReglage" Text="Chaque jour travaillé à 18:00" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur"
+                                                  IsChecked="{Binding DailyReminder}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center" MaxWidth="420" HorizontalAlignment="Left">
+                                        <TextBlock Classes="titreReglage" Text="Résumé hebdomadaire" />
+                                        <!-- Envoyer un e-mail suppose un serveur d'envoi, que TimeSmart
+                                             n'a pas. Le reglage est conserve et enregistre, mais il faut
+                                             le dire plutot que de laisser croire a un envoi. -->
+                                        <TextBlock Classes="sousReglage"
+                                                   Text="Le vendredi soir, par e-mail. Nécessite un service d'envoi, non configuré pour l'instant." />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur" IsEnabled="False"
+                                                  IsChecked="{Binding WeeklySummary}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Alerte solde négatif" />
+                                        <TextBlock Classes="sousReglage" Text="Dès que le solde passe sous −04h 00" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur"
+                                                  IsChecked="{Binding NegativeBalanceAlert}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage derniere">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Journée oubliée" />
+                                        <TextBlock Classes="sousReglage" Text="Signaler les journées travaillées sans saisie" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur"
+                                                  IsChecked="{Binding ForgottenDayAlert}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Apparence ===== -->
+                        <StackPanel IsVisible="{Binding IsAppearanceTab}">
+                            <Border Classes="ligneReglage">
+                                <StackPanel>
+                                    <TextBlock Classes="titreReglage" Text="Thème" />
+                                    <Grid ColumnDefinitions="*,10,*,10,*" Margin="0,12,0,0">
+                                        <RadioButton Grid.Column="0" Classes="carteTheme" GroupName="theme"
+                                                     IsChecked="{Binding IsThemeLight}">
+                                            <StackPanel>
+                                                <Border Height="52" CornerRadius="8" ClipToBounds="True"
+                                                        Background="#FFFFFF" BorderThickness="1"
+                                                        BorderBrush="#DCDEE1">
+                                                    <Grid ColumnDefinitions="26,*">
+                                                        <Border Background="#F2F4F6" BorderThickness="0,0,1,0"
+                                                                BorderBrush="#E6E8EB" />
+                                                        <StackPanel Grid.Column="1" Margin="8,12,0,0" Spacing="8">
+                                                            <Border Height="6" Width="46" CornerRadius="3"
+                                                                    HorizontalAlignment="Left" Background="#DCDEE1" />
+                                                            <Border Height="6" Width="30" CornerRadius="3"
+                                                                    HorizontalAlignment="Left" Background="#E9EBEE" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="Clair" FontSize="12.5" Margin="0,9,0,0"
+                                                           HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </RadioButton>
+
+                                        <RadioButton Grid.Column="2" Classes="carteTheme" GroupName="theme"
+                                                     IsChecked="{Binding IsThemeDark}">
+                                            <StackPanel>
+                                                <Border Height="52" CornerRadius="8" ClipToBounds="True"
+                                                        Background="#242A33" BorderThickness="1"
+                                                        BorderBrush="#3A424D">
+                                                    <Grid ColumnDefinitions="26,*">
+                                                        <Border Background="#1B2028" />
+                                                        <StackPanel Grid.Column="1" Margin="8,12,0,0" Spacing="8">
+                                                            <Border Height="6" Width="46" CornerRadius="3"
+                                                                    HorizontalAlignment="Left" Background="#4C5563" />
+                                                            <Border Height="6" Width="30" CornerRadius="3"
+                                                                    HorizontalAlignment="Left" Background="#3A424D" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="Sombre" FontSize="12.5" Margin="0,9,0,0"
+                                                           HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </RadioButton>
+
+                                        <RadioButton Grid.Column="4" Classes="carteTheme" GroupName="theme"
+                                                     IsChecked="{Binding IsThemeSystem}">
+                                            <StackPanel>
+                                                <Border Height="52" CornerRadius="8" ClipToBounds="True"
+                                                        BorderThickness="1" BorderBrush="#DCDEE1">
+                                                    <Grid ColumnDefinitions="*,*">
+                                                        <Border Background="#FFFFFF" />
+                                                        <Border Grid.Column="1" Background="#242A33" />
+                                                    </Grid>
+                                                </Border>
+                                                <TextBlock Text="Système" FontSize="12.5" Margin="0,9,0,0"
+                                                           HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <StackPanel>
+                                    <TextBlock Classes="titreReglage" Text="Couleur d'accent" />
+                                    <TextBlock Classes="sousReglage" Text="Boutons principaux et sélection" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,12,0,0">
+                                        <RadioButton Classes="pastilleAccent" GroupName="accent"
+                                                     Background="#005798" IsChecked="{Binding IsAccentBlue}" />
+                                        <RadioButton Classes="pastilleAccent" GroupName="accent"
+                                                     Background="#6B4FD1" IsChecked="{Binding IsAccentViolet}" />
+                                        <RadioButton Classes="pastilleAccent" GroupName="accent"
+                                                     Background="#007C7C" IsChecked="{Binding IsAccentTeal}" />
+                                        <RadioButton Classes="pastilleAccent" GroupName="accent"
+                                                     Background="#8C3287" IsChecked="{Binding IsAccentMagenta}" />
+                                        <RadioButton Classes="pastilleAccent" GroupName="accent"
+                                                     Background="#1B683E" IsChecked="{Binding IsAccentGreen}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Densité d'affichage" />
+                                        <TextBlock Classes="sousReglage" Text="Hauteur des cellules du calendrier" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="segments">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <RadioButton Classes="segment" GroupName="densite" IsChecked="{Binding IsDensityCompact}">
+                                                <TextBlock Text="Compacte" />
+                                            </RadioButton>
+                                            <RadioButton Classes="segment" GroupName="densite" IsChecked="{Binding IsDensityComfortable}">
+                                                <TextBlock Text="Confortable" />
+                                            </RadioButton>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage derniere">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Format des durées" />
+                                        <TextBlock Classes="sousReglage" Text="Affichage des heures dans l'application" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="segments">
+                                        <StackPanel Orientation="Horizontal" Spacing="2">
+                                            <RadioButton Classes="segment" GroupName="format" IsChecked="{Binding IsFormatHoursMinutes}">
+                                                <TextBlock Classes="mono" Text="8h30" />
+                                            </RadioButton>
+                                            <RadioButton Classes="segment" GroupName="format" IsChecked="{Binding IsFormatDecimal}">
+                                                <TextBlock Classes="mono" Text="8,50" />
+                                            </RadioButton>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== Données ===== -->
+                        <StackPanel IsVisible="{Binding IsDataTab}">
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Exporter mes heures" />
+                                        <TextBlock Classes="sousReglage" Text="{Binding RecordedDaysLabel}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                                VerticalAlignment="Center">
+                                        <Button Classes="preset" Height="34" Padding="12,0"
+                                                Command="{Binding ExportCsvCommand}">
+                                            <TextBlock Text="CSV" FontSize="12.5" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextEmphasisBrush}" />
+                                        </Button>
+                                        <Button Classes="preset" Height="34" Padding="12,0"
+                                                Command="{Binding ExportPdfCommand}">
+                                            <TextBlock Text="PDF mensuel" FontSize="12.5" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextEmphasisBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="titreReglage" Text="Sauvegarde automatique" />
+                                        <TextBlock Classes="sousReglage" Text="Copie de la base à chaque fermeture" />
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1" Classes="interrupteur"
+                                                  IsChecked="{Binding AutoBackup}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Classes="ligneReglage">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center" MaxWidth="420" HorizontalAlignment="Left">
+                                        <TextBlock Classes="titreReglage" Text="Dossier d'export" />
+                                        <TextBlock Classes="mono sousReglage" Text="{Binding ExportDirectory}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="preset" Height="34" Padding="12,0"
+                                            VerticalAlignment="Center" Command="{Binding ChooseExportDirectoryCommand}">
+                                        <TextBlock Text="Modifier" FontSize="12.5" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextEmphasisBrush}" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <Border Margin="0,18,0,0" CornerRadius="12" Padding="15,14" BorderThickness="1"
+                                    Background="{DynamicResource DangerZoneBackgroundBrush}"
+                                    BorderBrush="{DynamicResource DangerZoneBorderBrush}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Réinitialiser toutes les données" FontSize="13.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DangerTitleBrush}" />
+                                        <TextBlock Text="Supprime définitivement l'historique et le solde"
+                                                   FontSize="12" Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource DangerCaptionBrush}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Classes="danger" Height="34" Padding="13,0"
+                                            VerticalAlignment="Center" Command="{Binding ResetDataCommand}">
+                                        <TextBlock Text="Réinitialiser" FontSize="12.5" FontWeight="Medium"
+                                                   VerticalAlignment="Center" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Panel>
+                </ScrollViewer>
+
+                <!-- ===================== Pied ===================== -->
+                <Border Grid.Row="2" Padding="24,14" BorderThickness="0,1,0,0"
+                        BorderBrush="{DynamicResource DividerBrush}"
+                        Background="{DynamicResource ModalFooterBackgroundBrush}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding FooterHint}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextFaintBrush}"
+                                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                            <TextBlock Text="{Binding ErrorMessage}" FontSize="11.5" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource DangerForegroundBrush}"
+                                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9">
+                            <Button Classes="outline" Height="38" Padding="15,0" Command="{Binding CancelCommand}">
+                                <TextBlock Text="Annuler" FontSize="13" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextStrongBrush}" />
+                            </Button>
+                            <Button Classes="primary" Height="38" Padding="17,0" Command="{Binding SaveCommand}">
+                                <TextBlock Text="Enregistrer" FontSize="13.5" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,199 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:TimeSmart.Desktop.Converters"
+             xmlns:views="clr-namespace:TimeSmart.Desktop.Views"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.SidebarView"
+             x:DataType="vm:SidebarViewModel">
+
+    <!-- Colonne de gauche de la maquette : identite, navigation, avancement de la
+         semaine, profil. Les trois pastilles facon macOS du haut ne sont pas reprises :
+         ce sont de faux boutons de fenetre, l'application Windows ayant les vrais. -->
+
+    <UserControl.Styles>
+        <Style Selector="Button.nav Rectangle">
+            <Setter Property="Fill" Value="{DynamicResource TextNavBrush}" />
+        </Style>
+        <Style Selector="Button.nav Ellipse">
+            <Setter Property="Fill" Value="{DynamicResource TextNavBrush}" />
+        </Style>
+        <Style Selector="Button.nav Path">
+            <Setter Property="Stroke" Value="{DynamicResource TextNavBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active Rectangle">
+            <Setter Property="Fill" Value="{DynamicResource TextPrimaryStrongBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active Ellipse">
+            <Setter Property="Fill" Value="{DynamicResource TextPrimaryStrongBrush}" />
+        </Style>
+        <Style Selector="Button.nav.active Path">
+            <Setter Property="Stroke" Value="{DynamicResource TextPrimaryStrongBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource SidebarBackgroundBrush}"
+            BorderBrush="{DynamicResource PanelBorderBrush}"
+            BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+
+            <!-- Identite -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10"
+                        Margin="16,16,16,18">
+                <Border Width="32" Height="32" CornerRadius="10"
+                        Background="{DynamicResource AccentBrush}"
+                        BoxShadow="{DynamicResource AccentLogoShadow}">
+                    <Canvas Width="32" Height="32">
+                        <Ellipse Canvas.Left="8.5" Canvas.Top="8.5" Width="15" Height="15"
+                                 Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="1.5" />
+                        <Rectangle Canvas.Left="15.2" Canvas.Top="10" Width="1.6" Height="6"
+                                   RadiusX="1" RadiusY="1" Fill="{DynamicResource OnAccentBrush}" />
+                        <Rectangle Canvas.Left="16" Canvas.Top="15.4" Width="5" Height="1.6"
+                                   RadiusX="1" RadiusY="1" Fill="{DynamicResource OnAccentBrush}" />
+                    </Canvas>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="TimeSmart" FontSize="15.5" FontWeight="Bold" LetterSpacing="-0.3" />
+                    <TextBlock Text="Suivi des heures" FontSize="11" Margin="0,1,0,0"
+                               Foreground="{DynamicResource TextCaptionBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Grid.Row="1" Text="NAVIGATION" Margin="16,0,16,8"
+                       FontSize="10.5" FontWeight="SemiBold" LetterSpacing="0.95"
+                       Foreground="{DynamicResource TextFaintBrush}" />
+
+            <StackPanel Grid.Row="2" Spacing="2" Margin="12,0">
+                <Button Classes="nav" Height="38" Padding="10,0"
+                        Classes.active="{Binding ActiveNav, Converter={x:Static conv:StringEqualsConverter.Instance}, ConverterParameter=dash}"
+                        Command="{Binding SetActiveNavCommand}" CommandParameter="dash">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Canvas Width="16" Height="16" VerticalAlignment="Center">
+                            <Rectangle Canvas.Left="1.5" Canvas.Top="1.5" Width="5.6" Height="6.8" RadiusX="1.6" RadiusY="1.6" />
+                            <Rectangle Canvas.Left="8.9" Canvas.Top="1.5" Width="5.6" Height="4.2" RadiusX="1.6" RadiusY="1.6" />
+                            <Rectangle Canvas.Left="1.5" Canvas.Top="10.1" Width="5.6" Height="4.2" RadiusX="1.6" RadiusY="1.6" />
+                            <Rectangle Canvas.Left="8.9" Canvas.Top="7.5" Width="5.6" Height="6.8" RadiusX="1.6" RadiusY="1.6" />
+                        </Canvas>
+                        <TextBlock Text="Tableau de bord" FontSize="13.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Classes="nav" Height="38" Padding="10,0"
+                        Classes.active="{Binding ActiveNav, Converter={x:Static conv:StringEqualsConverter.Instance}, ConverterParameter=cal}"
+                        Command="{Binding SetActiveNavCommand}" CommandParameter="cal">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Canvas Width="16" Height="16" VerticalAlignment="Center">
+                            <Path Data="M4.3 3.2 H11.7 A2.4 2.4 0 0 1 14.1 5.6 V11.8 A2.4 2.4 0 0 1 11.7 14.2 H4.3 A2.4 2.4 0 0 1 1.9 11.8 V5.6 A2.4 2.4 0 0 1 4.3 3.2 Z"
+                                  StrokeThickness="1.5" />
+                            <Path Data="M1.9 6.6 H14.1" StrokeThickness="1.5" />
+                            <Path Data="M5.2 1.8 V4.4 M10.8 1.8 V4.4" StrokeThickness="1.5" StrokeLineCap="Round" />
+                        </Canvas>
+                        <TextBlock Text="Calendrier" FontSize="13.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Classes="nav" Height="38" Padding="10,0"
+                        Classes.active="{Binding ActiveNav, Converter={x:Static conv:StringEqualsConverter.Instance}, ConverterParameter=hist}"
+                        Command="{Binding SetActiveNavCommand}" CommandParameter="hist">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Canvas Width="16" Height="16" VerticalAlignment="Center">
+                            <Ellipse Canvas.Left="1.3" Canvas.Top="2.3" Width="2.6" Height="2.6" />
+                            <Rectangle Canvas.Left="5.6" Canvas.Top="2.9" Width="8.8" Height="1.5" RadiusX="0.75" RadiusY="0.75" />
+                            <Ellipse Canvas.Left="1.3" Canvas.Top="6.7" Width="2.6" Height="2.6" />
+                            <Rectangle Canvas.Left="5.6" Canvas.Top="7.25" Width="8.8" Height="1.5" RadiusX="0.75" RadiusY="0.75" />
+                            <Ellipse Canvas.Left="1.3" Canvas.Top="11.1" Width="2.6" Height="2.6" />
+                            <Rectangle Canvas.Left="5.6" Canvas.Top="11.65" Width="8.8" Height="1.5" RadiusX="0.75" RadiusY="0.75" />
+                        </Canvas>
+                        <TextBlock Text="Historique" FontSize="13.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Classes="nav" Height="38" Padding="10,0"
+                        Classes.active="{Binding ActiveNav, Converter={x:Static conv:StringEqualsConverter.Instance}, ConverterParameter=stats}"
+                        Command="{Binding SetActiveNavCommand}" CommandParameter="stats">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Canvas Width="16" Height="16" VerticalAlignment="Center">
+                            <Rectangle Canvas.Left="1.6" Canvas.Top="8.6" Width="3.4" Height="5.8" RadiusX="1.3" RadiusY="1.3" />
+                            <Rectangle Canvas.Left="6.3" Canvas.Top="4.4" Width="3.4" Height="10" RadiusX="1.3" RadiusY="1.3" />
+                            <Rectangle Canvas.Left="11" Canvas.Top="1.6" Width="3.4" Height="12.8" RadiusX="1.3" RadiusY="1.3" />
+                        </Canvas>
+                        <TextBlock Text="Statistiques" FontSize="13.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- "Paramètres" n'est pas une destination mais une fenêtre : elle
+                     s'ouvre par-dessus le tableau de bord, sans changer de vue. -->
+                <Button Classes="nav" Height="38" Padding="10,0"
+                        Command="{Binding $parent[views:ShellView].((vm:MainViewModel)DataContext).OpenSettingsCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Canvas Width="16" Height="16" VerticalAlignment="Center">
+                            <Path Data="M1.8 5.2 H14.2 M1.8 10.8 H14.2" StrokeThickness="1.5" StrokeLineCap="Round" />
+                            <Ellipse Canvas.Left="8.1" Canvas.Top="3.1" Width="4.2" Height="4.2"
+                                     Fill="{DynamicResource SidebarBackgroundBrush}"
+                                     Stroke="{DynamicResource TextNavBrush}" StrokeThickness="1.5" />
+                            <Ellipse Canvas.Left="3.3" Canvas.Top="8.7" Width="4.2" Height="4.2"
+                                     Fill="{DynamicResource SidebarBackgroundBrush}"
+                                     Stroke="{DynamicResource TextNavBrush}" StrokeThickness="1.5" />
+                        </Canvas>
+                        <TextBlock Text="Paramètres" FontSize="13.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Avancement de la semaine, plaque en bas de la zone libre -->
+            <Border Grid.Row="4" Classes="panel" Margin="16" Padding="13,12">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding WeekLabel}" FontSize="11.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding WeekPercentLabel}" FontSize="11"
+                                   Foreground="{DynamicResource TextFaintBrush}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,6,0,0">
+                        <TextBlock Classes="mono" Text="{Binding WeekWorkedLabel}"
+                                   FontSize="17" FontWeight="Medium" LetterSpacing="-0.4" />
+                        <TextBlock Text="{Binding WeekContractedLabel}" FontSize="11.5"
+                                   VerticalAlignment="Bottom" Margin="0,0,0,2"
+                                   Foreground="{DynamicResource TextFaintBrush}" />
+                    </StackPanel>
+                    <Border Height="5" CornerRadius="3" Margin="0,9,0,0"
+                            Background="{DynamicResource PanelBorderBrush}" ClipToBounds="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{Binding WeekProgressPercent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                                <ColumnDefinition Width="{Binding WeekProgressPercent, Converter={x:Static conv:PercentToStarConverter.Instance}, ConverterParameter=reste}" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource AccentBrush}" CornerRadius="3" />
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{Binding WeekRemainingLabel}" FontSize="11" Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Profil -->
+            <Border Grid.Row="5" BorderBrush="{DynamicResource PanelBorderBrush}"
+                    BorderThickness="0,1,0,0" Padding="14,12">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="34" Height="34" CornerRadius="10"
+                            Background="{DynamicResource AvatarBackgroundBrush}">
+                        <TextBlock Text="{Binding Initials}" FontSize="12.5" FontWeight="Bold"
+                                   LetterSpacing="0.3" Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FullName}" FontSize="13.5" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding ContractLabel}" FontSize="11.5"
+                                   Foreground="{DynamicResource TextFaintBrush}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Classes="ghost" Width="26" Height="26"
+                            Command="{Binding $parent[views:ShellView].((vm:MainViewModel)DataContext).OpenSettingsCommand}">
+                        <TextBlock Text="···" FontSize="15" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

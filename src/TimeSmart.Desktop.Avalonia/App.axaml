@@ -1,0 +1,26 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TimeSmart.Desktop.App">
+    <!-- La variante de theme n'est pas figee ici : ThemeService l'applique au demarrage
+         d'apres les preferences enregistrees, et a chaque changement dans les parametres. -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://TimeSmart.Desktop.Avalonia/Themes/Palette.axaml" />
+                <!-- Accent par defaut. ThemeService fusionne le jeu choisi par-dessus :
+                     sans cette entree, les ressources d'accent manqueraient le temps que
+                     les preferences soient lues. -->
+                <ResourceInclude Source="avares://TimeSmart.Desktop.Avalonia/Themes/Accents/Blue.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <FontFamily x:Key="FontSans">avares://TimeSmart.Desktop.Avalonia/Assets/Fonts#Figtree</FontFamily>
+            <FontFamily x:Key="FontMono">avares://TimeSmart.Desktop.Avalonia/Assets/Fonts#Geist Mono</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://TimeSmart.Desktop.Avalonia/Themes/Styles.axaml" />
+    </Application.Styles>
+</Application>

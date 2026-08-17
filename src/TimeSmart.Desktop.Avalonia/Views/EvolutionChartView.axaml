@@ -1,0 +1,164 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.EvolutionChartView"
+             x:DataType="vm:WeeklyEvolutionViewModel">
+
+    <!-- Evolution hebdomadaire du solde. Le trace reserve 100 points au-dessus de l'axe
+         et 50 en dessous, comme la maquette : un solde positif se lit de plus loin. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.axe">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Foreground" Value="{DynamicResource TextAxisBrush}" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style Selector="TextBlock.periode">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.semaine">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+        </Style>
+        <Style Selector="TextBlock.semaine.courante">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextChartLabelBrush}" />
+        </Style>
+
+        <!-- La semaine en cours est tracee en couleur pleine, les precedentes en teinte
+             attenuee. Couleurs posees par style : une valeur locale primerait sur la classe. -->
+        <Style Selector="Border.barrePositive">
+            <Setter Property="Background" Value="{DynamicResource ChartBarPositiveMutedBrush}" />
+        </Style>
+        <Style Selector="Border.barrePositive.courante">
+            <Setter Property="Background" Value="{DynamicResource ChartBarPositiveBrush}" />
+        </Style>
+        <Style Selector="Border.barreNegative">
+            <Setter Property="Background" Value="{DynamicResource ChartBarNegativeMutedBrush}" />
+        </Style>
+        <Style Selector="Border.barreNegative.courante">
+            <Setter Property="Background" Value="{DynamicResource ChartBarNegativeBrush}" />
+        </Style>
+        <Style Selector="Border.jeton">
+            <Setter Property="Background" Value="{DynamicResource ChartChipNegativeBrush}" />
+        </Style>
+        <Style Selector="Border.jeton.positif">
+            <Setter Property="Background" Value="{DynamicResource ChartChipPositiveBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card" Padding="18,16,18,14">
+        <StackPanel>
+
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Évolution du solde" FontSize="13.5" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <Border Grid.Column="1" CornerRadius="9" Padding="2"
+                        Background="{DynamicResource HoverSurfaceBrush}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Border CornerRadius="7" Padding="10,4" Background="{DynamicResource SurfaceBrush}"
+                                BoxShadow="0 1 2 0 #1410171F">
+                            <TextBlock Text="8 sem." FontSize="11.5" FontWeight="SemiBold" />
+                        </Border>
+                        <Border CornerRadius="7" Padding="10,4">
+                            <TextBlock Classes="periode" Text="3 mois" />
+                        </Border>
+                        <Border CornerRadius="7" Padding="10,4">
+                            <TextBlock Classes="periode" Text="Année" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="34,12,*" Margin="0,14,0,0">
+
+                <!-- Graduations -->
+                <Grid Grid.Column="0" Height="150" RowDefinitions="*,*,*,Auto">
+                    <TextBlock Classes="axe" Text="+10h" VerticalAlignment="Top" />
+                    <TextBlock Grid.Row="1" Classes="axe" Text="+5h" VerticalAlignment="Top" />
+                    <TextBlock Grid.Row="2" Classes="axe" Text="0" VerticalAlignment="Top" />
+                    <TextBlock Grid.Row="3" Classes="axe" Text="−5h" Margin="0,0,0,2" />
+                </Grid>
+
+                <StackPanel Grid.Column="2">
+                    <Panel Height="150">
+                        <!-- Axe zero a 100 points du haut, et deux reperes pointilles. -->
+                        <Border Height="1" VerticalAlignment="Top" Margin="0,0,0,0"
+                                Background="{DynamicResource DividerBrush}" />
+                        <Border Height="1" VerticalAlignment="Top" Margin="0,50,0,0"
+                                Background="{DynamicResource DividerBrush}" />
+                        <Border Height="1" VerticalAlignment="Top" Margin="0,100,0,0"
+                                Background="{DynamicResource ChartBaselineBrush}" />
+
+                        <ItemsControl ItemsSource="{Binding Bars}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WeeklyEvolutionBarViewModel">
+                                    <Grid RowDefinitions="100,50" Margin="5,0">
+                                        <!-- Zone positive : la barre pousse vers le haut depuis l'axe. -->
+                                        <Grid Grid.Row="0" ColumnDefinitions="21*,58*,21*">
+                                            <Border Grid.Column="1" Classes="barrePositive"
+                                                    VerticalAlignment="Bottom"
+                                                    Height="{Binding PositiveBarHeight}"
+                                                    CornerRadius="5,5,2,2"
+                                                    Classes.courante="{Binding IsCurrentWeek}" />
+                                        </Grid>
+
+                                        <!-- Zone negative : la barre descend sous l'axe. -->
+                                        <Grid Grid.Row="1" ColumnDefinitions="21*,58*,21*">
+                                            <Border Grid.Column="1" Classes="barreNegative"
+                                                    VerticalAlignment="Top"
+                                                    Height="{Binding NegativeBarHeight}"
+                                                    CornerRadius="2,2,5,5"
+                                                    Classes.courante="{Binding IsCurrentWeek}" />
+                                        </Grid>
+
+                                        <!-- Etiquette de la semaine en cours uniquement. -->
+                                        <!-- L'etiquette est plus large qu'une colonne de barre.
+                                             La maquette la laisse deborder en positionnement
+                                             absolu ; ici on lui reserve une piste large et non
+                                             rognante, sans quoi la mesure tronquerait le texte. -->
+                                        <Panel Grid.Row="0" Width="120" HorizontalAlignment="Center"
+                                               VerticalAlignment="Top" ClipToBounds="False"
+                                               IsVisible="{Binding IsCurrentWeek}">
+                                            <Border Classes="jeton" CornerRadius="7" Padding="7,3"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Top"
+                                                    Margin="{Binding ChipMargin}"
+                                                    Classes.positif="{Binding IsPositive}">
+                                                <TextBlock Classes="mono" Text="{Binding BalanceLabel}"
+                                                           FontSize="11" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource OnAccentBrush}" />
+                                            </Border>
+                                        </Panel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
+
+                    <ItemsControl ItemsSource="{Binding Bars}" Margin="0,6,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WeeklyEvolutionBarViewModel">
+                                <TextBlock Classes="semaine" Text="{Binding WeekLabel}" Margin="5,0"
+                                           Classes.courante="{Binding IsCurrentWeek}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

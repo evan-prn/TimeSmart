@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.DashboardStatsView"
+             x:DataType="vm:DashboardStatsViewModel">
+
+    <!-- Les quatre indicateurs du haut. La derniere carte est sombre : la maquette
+         s'en sert pour designer le solde comme la valeur qui resume tout le reste. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.libelle">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.valeur">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="-1" />
+            <Setter Property="Margin" Value="0,11,0,0" />
+        </Style>
+        <Style Selector="TextBlock.legende">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextCaptionBrush}" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Border.pastille">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+
+        <!-- Couleur conditionnelle du bandeau de solde. Elle doit etre posee par un style
+             et non en valeur locale sur l'element : en Avalonia une valeur locale prime
+             sur tout style, et la classe ne pourrait jamais la remplacer. -->
+        <Style Selector="Border.jeton">
+            <Setter Property="Background" Value="{DynamicResource NegativeChipBrush}" />
+        </Style>
+        <Style Selector="Border.jeton.positif">
+            <Setter Property="Background" Value="{DynamicResource PositiveChipBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,14,*,14,*,14,*">
+
+        <!-- Heures travaillées -->
+        <Border Grid.Column="0" Classes="card" Padding="16,15,16,14">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Border Classes="pastille" Background="{DynamicResource IconNeutralBackgroundBrush}">
+                        <Canvas Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Ellipse Canvas.Left="1.6" Canvas.Top="1.6" Width="10.8" Height="10.8"
+                                     Stroke="{DynamicResource IconNeutralStrokeBrush}" StrokeThickness="1.5" />
+                            <Path Data="M7 4.1 V7 L9.2 8.5" Stroke="{DynamicResource IconNeutralStrokeBrush}"
+                                  StrokeThickness="1.5" StrokeLineCap="Round" />
+                        </Canvas>
+                    </Border>
+                    <TextBlock Classes="libelle" Text="Heures travaillées" />
+                </StackPanel>
+                <TextBlock Classes="valeur" Text="{Binding TotalWorkedLabel}" />
+                <TextBlock Classes="legende" Text="{Binding TotalWorkedCaption}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Heures supplémentaires -->
+        <Border Grid.Column="2" Classes="card" Padding="16,15,16,14">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Border Classes="pastille" Background="{DynamicResource PositiveIconBackgroundBrush}">
+                        <Canvas Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M6.5 2.4 L10.8 7.2 H2.2 Z" Fill="{DynamicResource PositiveIconBrush}" />
+                            <Rectangle Canvas.Left="5.4" Canvas.Top="7.1" Width="2.2" Height="3.6"
+                                       RadiusX="0.9" RadiusY="0.9" Fill="{DynamicResource PositiveIconBrush}" />
+                        </Canvas>
+                    </Border>
+                    <TextBlock Classes="libelle" Text="Heures supplémentaires" />
+                </StackPanel>
+                <TextBlock Classes="valeur" Text="{Binding OvertimeLabel}"
+                           Foreground="{DynamicResource PositiveValueBrush}" />
+                <TextBlock Classes="legende" Text="{Binding OvertimeCaption}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Heures à devoir -->
+        <Border Grid.Column="4" Classes="card" Padding="16,15,16,14">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Border Classes="pastille" Background="{DynamicResource IconNeutralBackgroundBrush}">
+                        <Canvas Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M6.5 10.6 L2.2 5.8 H10.8 Z" Fill="{DynamicResource IconDownStrokeBrush}" />
+                            <Rectangle Canvas.Left="5.4" Canvas.Top="2.3" Width="2.2" Height="3.6"
+                                       RadiusX="0.9" RadiusY="0.9" Fill="{DynamicResource IconDownStrokeBrush}" />
+                        </Canvas>
+                    </Border>
+                    <TextBlock Classes="libelle" Text="Heures à devoir" />
+                </StackPanel>
+                <TextBlock Classes="valeur" Text="{Binding OwedLabel}"
+                           Foreground="{DynamicResource OwedValueBrush}" />
+                <TextBlock Classes="legende" Text="{Binding OwedCaption}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Solde actuel -->
+        <Border Grid.Column="6" Padding="16,15,16,14" CornerRadius="14" BorderThickness="1"
+                Background="{DynamicResource DarkCardBackgroundBrush}"
+                BorderBrush="{DynamicResource DarkCardBorderBrush}"
+                BoxShadow="0 14 30 -18 #D91A2E4C">
+            <StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                        <Border Classes="pastille" Background="{DynamicResource DarkCardIconBackgroundBrush}">
+                            <Canvas Width="13" Height="13" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="M6.5 1.8 V11.3 M2.4 4.7 H10.6 M3.2 4.7 L1.8 7.8 H4.6 Z M9.8 4.7 L8.4 7.8 H11.2 Z"
+                                      Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="1.4"
+                                      StrokeLineCap="Round" StrokeJoin="Round" />
+                            </Canvas>
+                        </Border>
+                        <TextBlock Classes="libelle" Text="Solde actuel"
+                                   Foreground="{DynamicResource DarkCardLabelBrush}" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Classes="jeton" CornerRadius="999" Padding="8,3"
+                            VerticalAlignment="Center"
+                            Classes.positif="{Binding IsBalanceNonNegative}">
+                        <TextBlock Text="{Binding BalanceChipText}" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource OnAccentBrush}" />
+                    </Border>
+                </Grid>
+                <TextBlock Classes="valeur" Text="{Binding BalanceLabel}"
+                           Foreground="{DynamicResource OnAccentBrush}" />
+                <TextBlock Classes="legende" Text="{Binding BalanceCaption}"
+                           Foreground="{DynamicResource DarkCardCaptionBrush}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

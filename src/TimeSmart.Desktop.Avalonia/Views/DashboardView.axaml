@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:TimeSmart.Desktop.Views"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.DashboardView"
+             x:DataType="vm:MainViewModel">
+
+    <!-- Colonne centrale : salutation, indicateurs, calendrier, puis solde et evolution. -->
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Margin="28,24,28,28">
+
+            <!-- En-tete -->
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock FontSize="27" FontWeight="Bold" LetterSpacing="-0.7"
+                               Text="{Binding Sidebar.FirstName, StringFormat='Bonjour, {0}'}" />
+                    <TextBlock Text="Voici un aperçu de vos heures de travail."
+                               FontSize="14.5" Margin="0,5,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                            VerticalAlignment="Center">
+                    <Button Classes="outline" Height="38" Padding="12,0">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="Rechercher" FontSize="13" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <!-- La maquette affiche le raccourci macOS ⌘K ; sur Windows
+                                 le raccourci equivalent est Ctrl K. -->
+                            <Border CornerRadius="5" Padding="5,2" VerticalAlignment="Center"
+                                    Background="{DynamicResource KeycapBackgroundBrush}">
+                                <TextBlock Classes="mono" Text="Ctrl K" FontSize="11"
+                                           Foreground="{DynamicResource KeycapForegroundBrush}" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="primary" Height="38" Padding="13,0,16,0"
+                            Command="{Binding SelectTodayCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Canvas Width="14" Height="14" VerticalAlignment="Center">
+                                <Rectangle Canvas.Left="6" Canvas.Top="1.4" Width="2" Height="11.2"
+                                           RadiusX="1" RadiusY="1" Fill="{DynamicResource OnAccentBrush}" />
+                                <Rectangle Canvas.Left="1.4" Canvas.Top="6" Width="11.2" Height="2"
+                                           RadiusX="1" RadiusY="1" Fill="{DynamicResource OnAccentBrush}" />
+                            </Canvas>
+                            <TextBlock Text="Saisir la journée" FontSize="13.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <views:DashboardStatsView DataContext="{Binding Stats}" />
+
+            <views:CalendarView />
+
+            <Grid ColumnDefinitions="340,14,*">
+                <views:BalanceBreakdownView Grid.Column="0" DataContext="{Binding BalanceBreakdown}" />
+                <views:EvolutionChartView Grid.Column="2" DataContext="{Binding WeeklyEvolution}" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,430 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      Vocabulaire visuel commun, transpose de TimeSmart.dc.html.
+
+      La maquette repete les memes formes : carte blanche a coins de 14, bouton plein
+      accentue, bouton contour, pastille. Elles sont definies ici une fois, la ou la
+      maquette les redecrit en style inline a chaque occurrence.
+
+      Les selecteurs "/template/" ciblent l'interieur du gabarit d'un controle : c'est
+      le seul moyen de neutraliser les fonds de survol que le theme Fluent applique
+      par defaut aux boutons et aux champs.
+    -->
+
+    <Style Selector="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontSans}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <!-- Chiffres en chasse fixe : toutes les durees de la maquette y passent, ce qui
+         evite que les colonnes de valeurs bougent quand les chiffres changent. -->
+    <Style Selector="TextBlock.mono">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+    </Style>
+
+    <!-- ============================ Cartes ============================ -->
+
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #0A10171F" />
+    </Style>
+
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PanelBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <!-- ============================ Boutons ============================ -->
+
+    <!-- Remise a zero commune : le theme Fluent impose un fond, une bordure et un
+         remplissage dont aucun bouton de la maquette ne veut. -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSans}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <!-- Sans cela un bouton se dimensionne sur son texte : les boutons pleine largeur
+             de la maquette ne couvriraient que leur libelle. Sans effet dans un empilement
+             horizontal, ou la largeur reste celle du contenu. -->
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+            </Transitions>
+        </Setter>
+    </Style>
+
+    <!-- Bouton plein accentue : "Saisir la journee", "Enregistrer la journee". -->
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentButtonShadow}" />
+    </Style>
+
+    <!-- Variante pleine largeur du panneau de saisie : coins et ombre un cran plus marques. -->
+    <Style Selector="Button.primary.grand /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentSaveShadow}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+    </Style>
+    <Style Selector="Button.primary TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+
+    <!-- Bouton contour sur fond blanc : "Rechercher", "Journee non travaillee". -->
+    <Style Selector="Button.outline /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Button.outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+
+    <!-- Bouton fantome : icones de navigation du mois, bouton "Aujourd'hui". -->
+    <Style Selector="Button.ghost /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+
+    <!-- Bouton a bordure fine : fleches de mois. -->
+    <Style Selector="Button.stepper /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource IconButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.stepper:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+
+    <!-- Raccourci de saisie : "Journee standard", "Matin seul", "Copier hier". -->
+    <Style Selector="Button.preset /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.preset:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverSurfaceSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+
+    <!-- Bouton destructif : "Effacer". -->
+    <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DangerHoverBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerHoverBorderBrush}" />
+    </Style>
+    <Style Selector="Button.danger TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource DangerForegroundBrush}" />
+    </Style>
+
+    <!-- ===================== Navigation laterale ===================== -->
+
+    <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="Button.nav TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextNavBrush}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.nav Path">
+        <Setter Property="Fill" Value="{DynamicResource TextNavBrush}" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+
+    <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #0D10171F" />
+    </Style>
+    <Style Selector="Button.nav.active TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryStrongBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.nav.active Path">
+        <Setter Property="Fill" Value="{DynamicResource TextPrimaryStrongBrush}" />
+    </Style>
+
+    <!-- ======================= Champs de saisie ======================= -->
+
+    <Style Selector="TextBox.field">
+        <Setter Property="FontFamily" Value="{StaticResource FontSans}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <Style Selector="TextBox.field /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="TextBox.field:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+    <!-- La maquette double la bordure d'un halo de 3 px a la prise de focus. Avalonia
+         n'a pas d'anneau externe sur un champ : on epaissit la bordure accentuee, ce
+         qui donne le meme signal sans decaler la mise en page. -->
+    <Style Selector="TextBox.field:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="TextBox.field:focus-within /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
+    <Style Selector="TextBox.time">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBox.note">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="11,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- ==================== Interrupteur ==================== -->
+
+    <!-- Le ToggleSwitch de Fluent a son propre dessin et ses propres dimensions.
+         On repart d'un ToggleButton nu pour obtenir exactement la piste de 40 x 22
+         et le bouton de 18 de la maquette. -->
+    <Style Selector="ToggleButton.interrupteur">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Piste" CornerRadius="11"
+                        Background="{DynamicResource InputBorderBrush}">
+                    <Border.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.14" />
+                        </Transitions>
+                    </Border.Transitions>
+                    <Border Name="PART_Bouton" Width="18" Height="18" CornerRadius="9"
+                            HorizontalAlignment="Left" Margin="2,0,0,0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BoxShadow="0 1 2 0 #2A101720" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.interrupteur:checked /template/ Border#PART_Piste">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.interrupteur:checked /template/ Border#PART_Bouton">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+    </Style>
+    <Style Selector="ToggleButton.interrupteur:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- ==================== Selecteur segmente ==================== -->
+
+    <Style Selector="Border.segments">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="Background" Value="{DynamicResource SegmentTrackBackgroundBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="RadioButton.segment">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSans}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Fond" CornerRadius="7" Padding="10,4">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.segment TextBlock">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked /template/ Border#PART_Fond">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #1410171F" />
+    </Style>
+    <Style Selector="RadioButton.segment:checked TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <!-- ==================== Choix de theme ==================== -->
+
+    <Style Selector="RadioButton.carteTheme">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Fond" CornerRadius="11" Padding="9" BorderThickness="1.5"
+                        BorderBrush="Transparent" Background="Transparent">
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.carteTheme:pointerover /template/ Border#PART_Fond">
+        <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+    <Style Selector="RadioButton.carteTheme:checked /template/ Border#PART_Fond">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentChipBackgroundBrush}" />
+    </Style>
+
+    <!-- ==================== Pastille de couleur d'accent ==================== -->
+
+    <Style Selector="RadioButton.pastilleAccent">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- Anneau exterieur : c'est lui qui marque la selection, le disque
+                     interieur gardant sa couleur pleine. -->
+                <Border Name="PART_Anneau" CornerRadius="17" BorderThickness="2"
+                        BorderBrush="Transparent" Padding="3">
+                    <Border Name="PART_Disque" CornerRadius="12"
+                            Background="{TemplateBinding Background}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.pastilleAccent:pointerover /template/ Border#PART_Anneau">
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    </Style>
+    <Style Selector="RadioButton.pastilleAccent:checked /template/ Border#PART_Anneau">
+        <Setter Property="BorderBrush" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <!-- ==================== Onglets des parametres ==================== -->
+
+    <Style Selector="Button.ongletParam /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.ongletParam TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextNavBrush}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.ongletParam Path">
+        <Setter Property="Stroke" Value="{DynamicResource TextNavBrush}" />
+    </Style>
+    <Style Selector="Button.ongletParam:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+    </Style>
+    <Style Selector="Button.ongletParam.actif /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #0D10171F" />
+    </Style>
+    <Style Selector="Button.ongletParam.actif TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryStrongBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.ongletParam.actif Path">
+        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- ==================== Cases du calendrier ==================== -->
+
+    <Style Selector="Button.day /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}" />
+    </Style>
+
+    <Style Selector="Button.day.ontarget /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DayOkBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DayOkBorderBrush}" />
+    </Style>
+    <Style Selector="Button.day.overtime /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DaySupBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DaySupBorderBrush}" />
+    </Style>
+    <Style Selector="Button.day.deficit /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DayDueBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DayDueBorderBrush}" />
+    </Style>
+    <Style Selector="Button.day.weekend /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DayWeekendBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    </Style>
+    <Style Selector="Button.day.outofmonth /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DayOutOfMonthBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    </Style>
+    <Style Selector="Button.day.outofmonth">
+        <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="Button.day.future">
+        <Setter Property="Opacity" Value="0.72" />
+    </Style>
+
+    <!-- Journee du jour non saisie : fond blanc et liseré accentue. -->
+    <Style Selector="Button.day.pendingtoday /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+
+    <!-- La selection prime sur toutes les autres classes : elle est declaree en
+         dernier, l'ordre de declaration departageant les selecteurs de meme poids. -->
+    <Style Selector="Button.day.selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AccentSelectShadow}" />
+    </Style>
+
+</Styles>

@@ -1,0 +1,357 @@
+<!--
+  GENERE PAR design/generer_palette.py - NE PAS EDITER A LA MAIN.
+
+  Chaque couleur provient d'une valeur OKLCH de design/TimeSmart.dc.html, convertie
+  en sRGB par la transformation colorimetrique exacte (autotest sur les primaires
+  sRGB). Les couleurs hors gamut subissent la meme reduction de chroma qu'un
+  navigateur, et non une troncature des canaux.
+
+  La maquette n'existe qu'en clair : les valeurs sombres sont derivees des claires,
+  teinte et chroma preservees, clarte retransposee selon le role de la couleur.
+
+  Pour modifier une couleur : editer le tableau du script, puis
+      python design/generer_palette.py
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="OnAccentColor"                >#FFFFFF</Color>
+            <Color x:Key="SurfaceColor"                 >#FFFFFF</Color>
+            <Color x:Key="AppBackgroundColor"           >#EAEDF1</Color>
+            <Color x:Key="SidebarBackgroundColor"       >#F6F8FA</Color>
+            <Color x:Key="EntryPanelBackgroundColor"    >#FAFBFC</Color>
+            <Color x:Key="HoverSurfaceColor"            >#F2F4F6</Color>
+            <Color x:Key="HoverSurfaceSoftColor"        >#F9FAFB</Color>
+            <Color x:Key="IconNeutralBackgroundColor"   >#EEF0F3</Color>
+            <Color x:Key="KeycapBackgroundColor"        >#F0F2F4</Color>
+            <Color x:Key="GaugeTrackColor"              >#EEF0F3</Color>
+            <Color x:Key="MenuHoverBackgroundColor"     >#E6E8EB</Color>
+            <Color x:Key="DayOutOfMonthBackgroundColor" >#F9FAFB</Color>
+            <Color x:Key="DayWeekendBackgroundColor"    >#F5F7F9</Color>
+            <Color x:Key="ModalSidebarBackgroundColor"  >#F6F7F9</Color>
+            <Color x:Key="ModalFooterBackgroundColor"   >#FBFCFD</Color>
+            <Color x:Key="SegmentTrackBackgroundColor"  >#F1F3F5</Color>
+            <Color x:Key="WindowBorderColor"            >#D6D9DD</Color>
+            <Color x:Key="PanelBorderColor"             >#E4E6E9</Color>
+            <Color x:Key="CardBorderColor"              >#E1E3E6</Color>
+            <Color x:Key="BorderStrongColor"            >#C8CBCE</Color>
+            <Color x:Key="BorderSubtleColor"            >#EFF0F2</Color>
+            <Color x:Key="DividerColor"                 >#EBEDEF</Color>
+            <Color x:Key="DividerSoftColor"             >#EEF0F3</Color>
+            <Color x:Key="InputBorderColor"             >#DCDEE1</Color>
+            <Color x:Key="ButtonBorderColor"            >#DFE1E5</Color>
+            <Color x:Key="IconButtonBorderColor"        >#E2E5E8</Color>
+            <Color x:Key="LegendEmptyBorderColor"       >#D8DBDE</Color>
+            <Color x:Key="ModalBorderColor"             >#DADCE0</Color>
+            <Color x:Key="ChartBaselineColor"           >#DCDEE1</Color>
+            <Color x:Key="TrafficDotColor"              >#D2D4D7</Color>
+            <Color x:Key="DayOkBorderColor"             >#C9E9D3</Color>
+            <Color x:Key="DaySupBorderColor"            >#F7E0BA</Color>
+            <Color x:Key="DayDueBorderColor"            >#DEE0E2</Color>
+            <Color x:Key="TextPrimaryColor"             >#1B2026</Color>
+            <Color x:Key="TextPrimaryStrongColor"       >#161B22</Color>
+            <Color x:Key="TextHeadingColor"             >#2A2E34</Color>
+            <Color x:Key="TextChartLabelColor"          >#363B41</Color>
+            <Color x:Key="TextEmphasisColor"            >#43484E</Color>
+            <Color x:Key="TextStrongColor"              >#51565C</Color>
+            <Color x:Key="TextNavColor"                 >#595E64</Color>
+            <Color x:Key="TextBodyColor"                >#5F646A</Color>
+            <Color x:Key="TextSecondaryColor"           >#6D7279</Color>
+            <Color x:Key="TextLegendColor"              >#767B81</Color>
+            <Color x:Key="TextMutedColor"               >#7C8186</Color>
+            <Color x:Key="TextDayNumberColor"           >#82878C</Color>
+            <Color x:Key="TextCaptionColor"             >#8B9095</Color>
+            <Color x:Key="TextFaintColor"               >#94999E</Color>
+            <Color x:Key="TextHintColor"                >#9A9FA5</Color>
+            <Color x:Key="TextAxisColor"                >#A0A5AB</Color>
+            <Color x:Key="TextVersionColor"             >#A7ABB1</Color>
+            <Color x:Key="KeycapForegroundColor"        >#82878C</Color>
+            <Color x:Key="IconNeutralStrokeColor"       >#595E64</Color>
+            <Color x:Key="IconDownStrokeColor"          >#82878C</Color>
+            <Color x:Key="DayNoneForegroundColor"       >#9A9FA5</Color>
+            <Color x:Key="OwedValueColor"               >#66696E</Color>
+            <Color x:Key="OwedDeltaColor"               >#606368</Color>
+            <Color x:Key="DayDueForegroundColor"        >#696C70</Color>
+            <Color x:Key="SearchHoverForegroundColor"   >#363B41</Color>
+            <Color x:Key="DayOkBackgroundColor"         >#E1F8E8</Color>
+            <Color x:Key="DaySupBackgroundColor"        >#FFF3DF</Color>
+            <Color x:Key="DayDueBackgroundColor"        >#F1F2F4</Color>
+            <Color x:Key="PositiveIconBackgroundColor"  >#DFF8E6</Color>
+            <Color x:Key="PositiveBadgeBackgroundColor" >#E0F7E7</Color>
+            <Color x:Key="NegativeBadgeBackgroundColor" >#FFEBE9</Color>
+            <Color x:Key="DangerHoverBackgroundColor"   >#FFF8F8</Color>
+            <Color x:Key="DangerZoneBackgroundColor"    >#FFFAF9</Color>
+            <Color x:Key="DayOkForegroundColor"         >#1F613C</Color>
+            <Color x:Key="DaySupForegroundColor"        >#8B551C</Color>
+            <Color x:Key="PositiveStrongColor"          >#106C3E</Color>
+            <Color x:Key="PositiveValueColor"           >#1E7546</Color>
+            <Color x:Key="PositiveIconColor"            >#267B4C</Color>
+            <Color x:Key="PositiveDeltaColor"           >#156F41</Color>
+            <Color x:Key="PositiveChipColor"            >#185B37</Color>
+            <Color x:Key="NegativeStrongColor"          >#AB413E</Color>
+            <Color x:Key="NegativeValueColor"           >#A43B38</Color>
+            <Color x:Key="NegativeChipColor"            >#7A3430</Color>
+            <Color x:Key="DangerForegroundColor"        >#A45953</Color>
+            <Color x:Key="DangerTitleColor"             >#90302E</Color>
+            <Color x:Key="DangerCaptionColor"           >#8D6663</Color>
+            <Color x:Key="DangerHoverBorderColor"       >#F5B9B4</Color>
+            <Color x:Key="DangerBorderColor"            >#F6C2BD</Color>
+            <Color x:Key="DangerZoneBorderColor"        >#F3E1DF</Color>
+            <Color x:Key="DangerSolidColor"             >#B33736</Color>
+            <Color x:Key="LegendCompleteColor"          >#57BC80</Color>
+            <Color x:Key="LegendOvertimeColor"          >#EEA743</Color>
+            <Color x:Key="LegendOwedColor"              >#C1C4C8</Color>
+            <Color x:Key="BarNormalColor"               >#9DA5B1</Color>
+            <Color x:Key="BarOvertimeColor"             >#4CA871</Color>
+            <Color x:Key="BarOwedColor"                 >#C8CBCE</Color>
+            <Color x:Key="ChartBarPositiveColor"        >#439A67</Color>
+            <Color x:Key="ChartBarPositiveMutedColor"   >#B9E0C5</Color>
+            <Color x:Key="ChartBarNegativeColor"        >#878D94</Color>
+            <Color x:Key="ChartBarNegativeMutedColor"   >#D6D9DD</Color>
+            <Color x:Key="ChartChipPositiveColor"       >#17653C</Color>
+            <Color x:Key="ChartChipNegativeColor"       >#484E55</Color>
+            <Color x:Key="ToastIconBackgroundColor"     >#349D62</Color>
+            <Color x:Key="DarkCardBackgroundColor"      >#1C232E</Color>
+            <Color x:Key="DarkCardBorderColor"          >#293342</Color>
+            <Color x:Key="DarkCardIconBackgroundColor"  >#2C3E57</Color>
+            <Color x:Key="DarkCardLabelColor"           >#B8BEC8</Color>
+            <Color x:Key="DarkCardCaptionColor"         >#9DA5B1</Color>
+            <Color x:Key="ToastBackgroundColor"         >#181E28</Color>
+            <Color x:Key="ModalScrimColor"              >#4C192029</Color>
+            <Color x:Key="ShadowCardColor"              >#0A10171F</Color>
+            <Color x:Key="ShadowRaisedColor"            >#0D10171F</Color>
+            <Color x:Key="ShadowSegmentColor"           >#1410171F</Color>
+            <Color x:Key="ShadowDarkCardColor"          >#D91A2E4C</Color>
+            <Color x:Key="ShadowToastColor"             >#B20D1624</Color>
+            <Color x:Key="ShadowModalColor"             >#8C0D1624</Color>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="OnAccentColor"                >#FFFFFF</Color>
+            <Color x:Key="SurfaceColor"                 >#1C1C1C</Color>
+            <Color x:Key="AppBackgroundColor"           >#0E1012</Color>
+            <Color x:Key="SidebarBackgroundColor"       >#161718</Color>
+            <Color x:Key="EntryPanelBackgroundColor"    >#18191A</Color>
+            <Color x:Key="HoverSurfaceColor"            >#131416</Color>
+            <Color x:Key="HoverSurfaceSoftColor"        >#181819</Color>
+            <Color x:Key="IconNeutralBackgroundColor"   >#101213</Color>
+            <Color x:Key="KeycapBackgroundColor"        >#111314</Color>
+            <Color x:Key="GaugeTrackColor"              >#101213</Color>
+            <Color x:Key="MenuHoverBackgroundColor"     >#0B0C0E</Color>
+            <Color x:Key="DayOutOfMonthBackgroundColor" >#181819</Color>
+            <Color x:Key="DayWeekendBackgroundColor"    >#151617</Color>
+            <Color x:Key="ModalSidebarBackgroundColor"  >#131416</Color>
+            <Color x:Key="ModalFooterBackgroundColor"   >#111314</Color>
+            <Color x:Key="SegmentTrackBackgroundColor"  >#121315</Color>
+            <Color x:Key="WindowBorderColor"            >#323537</Color>
+            <Color x:Key="PanelBorderColor"             >#2B2D2F</Color>
+            <Color x:Key="CardBorderColor"              >#2D2F31</Color>
+            <Color x:Key="BorderStrongColor"            >#3B3D40</Color>
+            <Color x:Key="BorderSubtleColor"            >#262729</Color>
+            <Color x:Key="DividerColor"                 >#28292B</Color>
+            <Color x:Key="DividerSoftColor"             >#262729</Color>
+            <Color x:Key="InputBorderColor"             >#303234</Color>
+            <Color x:Key="ButtonBorderColor"            >#2E3032</Color>
+            <Color x:Key="IconButtonBorderColor"        >#2C2E30</Color>
+            <Color x:Key="LegendEmptyBorderColor"       >#323436</Color>
+            <Color x:Key="ModalBorderColor"             >#313335</Color>
+            <Color x:Key="ChartBaselineColor"           >#303234</Color>
+            <Color x:Key="TrafficDotColor"              >#36373A</Color>
+            <Color x:Key="DayOkBorderColor"             >#1D3726</Color>
+            <Color x:Key="DaySupBorderColor"            >#3D2B09</Color>
+            <Color x:Key="DayDueBorderColor"            >#2F3133</Color>
+            <Color x:Key="TextPrimaryColor"             >#E6EDF6</Color>
+            <Color x:Key="TextPrimaryStrongColor"       >#EBF3FC</Color>
+            <Color x:Key="TextHeadingColor"             >#D6DCE3</Color>
+            <Color x:Key="TextChartLabelColor"          >#C9CED6</Color>
+            <Color x:Key="TextEmphasisColor"            >#BBC1C8</Color>
+            <Color x:Key="TextStrongColor"              >#AEB3BA</Color>
+            <Color x:Key="TextNavColor"                 >#A6ABB2</Color>
+            <Color x:Key="TextBodyColor"                >#A1A6AD</Color>
+            <Color x:Key="TextSecondaryColor"           >#9499A0</Color>
+            <Color x:Key="TextLegendColor"              >#8C9198</Color>
+            <Color x:Key="TextMutedColor"               >#888C92</Color>
+            <Color x:Key="TextDayNumberColor"           >#83878D</Color>
+            <Color x:Key="TextCaptionColor"             >#7B7F85</Color>
+            <Color x:Key="TextFaintColor"               >#74787E</Color>
+            <Color x:Key="TextHintColor"                >#6F7379</Color>
+            <Color x:Key="TextAxisColor"                >#6A6E74</Color>
+            <Color x:Key="TextVersionColor"             >#65696F</Color>
+            <Color x:Key="KeycapForegroundColor"        >#83878D</Color>
+            <Color x:Key="IconNeutralStrokeColor"       >#A6ABB2</Color>
+            <Color x:Key="IconDownStrokeColor"          >#83878D</Color>
+            <Color x:Key="DayNoneForegroundColor"       >#6F7379</Color>
+            <Color x:Key="OwedValueColor"               >#9DA1A5</Color>
+            <Color x:Key="OwedDeltaColor"               >#A2A6AB</Color>
+            <Color x:Key="DayDueForegroundColor"        >#9A9EA3</Color>
+            <Color x:Key="SearchHoverForegroundColor"   >#C9CED6</Color>
+            <Color x:Key="DayOkBackgroundColor"         >#002812</Color>
+            <Color x:Key="DaySupBackgroundColor"        >#2A1B00</Color>
+            <Color x:Key="DayDueBackgroundColor"        >#1D1F23</Color>
+            <Color x:Key="PositiveIconBackgroundColor"  >#002913</Color>
+            <Color x:Key="PositiveBadgeBackgroundColor" >#002913</Color>
+            <Color x:Key="NegativeBadgeBackgroundColor" >#3E0C0C</Color>
+            <Color x:Key="DangerHoverBackgroundColor"   >#251614</Color>
+            <Color x:Key="DangerZoneBackgroundColor"    >#231615</Color>
+            <Color x:Key="DayOkForegroundColor"         >#68A17C</Color>
+            <Color x:Key="DaySupForegroundColor"        >#CE9867</Color>
+            <Color x:Key="PositiveStrongColor"          >#65AE80</Color>
+            <Color x:Key="PositiveValueColor"           >#6EB889</Color>
+            <Color x:Key="PositiveIconColor"            >#74BE8F</Color>
+            <Color x:Key="PositiveDeltaColor"           >#68B183</Color>
+            <Color x:Key="PositiveChipColor"            >#629B76</Color>
+            <Color x:Key="NegativeStrongColor"          >#F18981</Color>
+            <Color x:Key="NegativeValueColor"           >#EA827B</Color>
+            <Color x:Key="NegativeChipColor"            >#BE7670</Color>
+            <Color x:Key="DangerForegroundColor"        >#E99D97</Color>
+            <Color x:Key="DangerTitleColor"             >#D5766F</Color>
+            <Color x:Key="DangerCaptionColor"           >#D0AAA6</Color>
+            <Color x:Key="DangerHoverBorderColor"       >#F9C1BC</Color>
+            <Color x:Key="DangerBorderColor"            >#F3C4BF</Color>
+            <Color x:Key="DangerZoneBorderColor"        >#DDCDCB</Color>
+            <Color x:Key="DangerSolidColor"             >#FA827B</Color>
+            <Color x:Key="LegendCompleteColor"          >#8EE8AF</Color>
+            <Color x:Key="LegendOvertimeColor"          >#FFC57B</Color>
+            <Color x:Key="LegendOwedColor"              >#CED1D5</Color>
+            <Color x:Key="BarNormalColor"               >#CAD2DD</Color>
+            <Color x:Key="BarOvertimeColor"             >#94E7B1</Color>
+            <Color x:Key="BarOwedColor"                 >#CED1D5</Color>
+            <Color x:Key="ChartBarPositiveColor"        >#91DFAC</Color>
+            <Color x:Key="ChartBarPositiveMutedColor"   >#B8DBC3</Color>
+            <Color x:Key="ChartBarNegativeColor"        >#CCD1D8</Color>
+            <Color x:Key="ChartBarNegativeMutedColor"   >#CED1D5</Color>
+            <Color x:Key="ChartChipPositiveColor"       >#65A67C</Color>
+            <Color x:Key="ChartChipNegativeColor"       >#878D95</Color>
+            <Color x:Key="ToastIconBackgroundColor"     >#87E2A8</Color>
+            <Color x:Key="DarkCardBackgroundColor"      >#262E3B</Color>
+            <Color x:Key="DarkCardBorderColor"          >#3A4656</Color>
+            <Color x:Key="DarkCardIconBackgroundColor"  >#3F5371</Color>
+            <Color x:Key="DarkCardLabelColor"           >#B8BEC8</Color>
+            <Color x:Key="DarkCardCaptionColor"         >#9DA5B1</Color>
+            <Color x:Key="ToastBackgroundColor"         >#2B333F</Color>
+            <Color x:Key="ModalScrimColor"              >#8C010204</Color>
+            <Color x:Key="ShadowCardColor"              >#0A10171F</Color>
+            <Color x:Key="ShadowRaisedColor"            >#0D10171F</Color>
+            <Color x:Key="ShadowSegmentColor"           >#1410171F</Color>
+            <Color x:Key="ShadowDarkCardColor"          >#D91A2E4C</Color>
+            <Color x:Key="ShadowToastColor"             >#B20D1624</Color>
+            <Color x:Key="ShadowModalColor"             >#8C0D1624</Color>
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Les brosses lisent les couleurs de la variante active. -->
+    <SolidColorBrush x:Key="OnAccentBrush"                 Color="{DynamicResource OnAccentColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush"                  Color="{DynamicResource SurfaceColor}" />
+    <SolidColorBrush x:Key="AppBackgroundBrush"            Color="{DynamicResource AppBackgroundColor}" />
+    <SolidColorBrush x:Key="SidebarBackgroundBrush"        Color="{DynamicResource SidebarBackgroundColor}" />
+    <SolidColorBrush x:Key="EntryPanelBackgroundBrush"     Color="{DynamicResource EntryPanelBackgroundColor}" />
+    <SolidColorBrush x:Key="HoverSurfaceBrush"             Color="{DynamicResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="HoverSurfaceSoftBrush"         Color="{DynamicResource HoverSurfaceSoftColor}" />
+    <SolidColorBrush x:Key="IconNeutralBackgroundBrush"    Color="{DynamicResource IconNeutralBackgroundColor}" />
+    <SolidColorBrush x:Key="KeycapBackgroundBrush"         Color="{DynamicResource KeycapBackgroundColor}" />
+    <SolidColorBrush x:Key="GaugeTrackBrush"               Color="{DynamicResource GaugeTrackColor}" />
+    <SolidColorBrush x:Key="MenuHoverBackgroundBrush"      Color="{DynamicResource MenuHoverBackgroundColor}" />
+    <SolidColorBrush x:Key="DayOutOfMonthBackgroundBrush"  Color="{DynamicResource DayOutOfMonthBackgroundColor}" />
+    <SolidColorBrush x:Key="DayWeekendBackgroundBrush"     Color="{DynamicResource DayWeekendBackgroundColor}" />
+    <SolidColorBrush x:Key="ModalSidebarBackgroundBrush"   Color="{DynamicResource ModalSidebarBackgroundColor}" />
+    <SolidColorBrush x:Key="ModalFooterBackgroundBrush"    Color="{DynamicResource ModalFooterBackgroundColor}" />
+    <SolidColorBrush x:Key="SegmentTrackBackgroundBrush"   Color="{DynamicResource SegmentTrackBackgroundColor}" />
+    <SolidColorBrush x:Key="WindowBorderBrush"             Color="{DynamicResource WindowBorderColor}" />
+    <SolidColorBrush x:Key="PanelBorderBrush"              Color="{DynamicResource PanelBorderColor}" />
+    <SolidColorBrush x:Key="CardBorderBrush"               Color="{DynamicResource CardBorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush"             Color="{DynamicResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="BorderSubtleBrush"             Color="{DynamicResource BorderSubtleColor}" />
+    <SolidColorBrush x:Key="DividerBrush"                  Color="{DynamicResource DividerColor}" />
+    <SolidColorBrush x:Key="DividerSoftBrush"              Color="{DynamicResource DividerSoftColor}" />
+    <SolidColorBrush x:Key="InputBorderBrush"              Color="{DynamicResource InputBorderColor}" />
+    <SolidColorBrush x:Key="ButtonBorderBrush"             Color="{DynamicResource ButtonBorderColor}" />
+    <SolidColorBrush x:Key="IconButtonBorderBrush"         Color="{DynamicResource IconButtonBorderColor}" />
+    <SolidColorBrush x:Key="LegendEmptyBorderBrush"        Color="{DynamicResource LegendEmptyBorderColor}" />
+    <SolidColorBrush x:Key="ModalBorderBrush"              Color="{DynamicResource ModalBorderColor}" />
+    <SolidColorBrush x:Key="ChartBaselineBrush"            Color="{DynamicResource ChartBaselineColor}" />
+    <SolidColorBrush x:Key="TrafficDotBrush"               Color="{DynamicResource TrafficDotColor}" />
+    <SolidColorBrush x:Key="DayOkBorderBrush"              Color="{DynamicResource DayOkBorderColor}" />
+    <SolidColorBrush x:Key="DaySupBorderBrush"             Color="{DynamicResource DaySupBorderColor}" />
+    <SolidColorBrush x:Key="DayDueBorderBrush"             Color="{DynamicResource DayDueBorderColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush"              Color="{DynamicResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextPrimaryStrongBrush"        Color="{DynamicResource TextPrimaryStrongColor}" />
+    <SolidColorBrush x:Key="TextHeadingBrush"              Color="{DynamicResource TextHeadingColor}" />
+    <SolidColorBrush x:Key="TextChartLabelBrush"           Color="{DynamicResource TextChartLabelColor}" />
+    <SolidColorBrush x:Key="TextEmphasisBrush"             Color="{DynamicResource TextEmphasisColor}" />
+    <SolidColorBrush x:Key="TextStrongBrush"               Color="{DynamicResource TextStrongColor}" />
+    <SolidColorBrush x:Key="TextNavBrush"                  Color="{DynamicResource TextNavColor}" />
+    <SolidColorBrush x:Key="TextBodyBrush"                 Color="{DynamicResource TextBodyColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush"            Color="{DynamicResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextLegendBrush"               Color="{DynamicResource TextLegendColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush"                Color="{DynamicResource TextMutedColor}" />
+    <SolidColorBrush x:Key="TextDayNumberBrush"            Color="{DynamicResource TextDayNumberColor}" />
+    <SolidColorBrush x:Key="TextCaptionBrush"              Color="{DynamicResource TextCaptionColor}" />
+    <SolidColorBrush x:Key="TextFaintBrush"                Color="{DynamicResource TextFaintColor}" />
+    <SolidColorBrush x:Key="TextHintBrush"                 Color="{DynamicResource TextHintColor}" />
+    <SolidColorBrush x:Key="TextAxisBrush"                 Color="{DynamicResource TextAxisColor}" />
+    <SolidColorBrush x:Key="TextVersionBrush"              Color="{DynamicResource TextVersionColor}" />
+    <SolidColorBrush x:Key="KeycapForegroundBrush"         Color="{DynamicResource KeycapForegroundColor}" />
+    <SolidColorBrush x:Key="IconNeutralStrokeBrush"        Color="{DynamicResource IconNeutralStrokeColor}" />
+    <SolidColorBrush x:Key="IconDownStrokeBrush"           Color="{DynamicResource IconDownStrokeColor}" />
+    <SolidColorBrush x:Key="DayNoneForegroundBrush"        Color="{DynamicResource DayNoneForegroundColor}" />
+    <SolidColorBrush x:Key="OwedValueBrush"                Color="{DynamicResource OwedValueColor}" />
+    <SolidColorBrush x:Key="OwedDeltaBrush"                Color="{DynamicResource OwedDeltaColor}" />
+    <SolidColorBrush x:Key="DayDueForegroundBrush"         Color="{DynamicResource DayDueForegroundColor}" />
+    <SolidColorBrush x:Key="SearchHoverForegroundBrush"    Color="{DynamicResource SearchHoverForegroundColor}" />
+    <SolidColorBrush x:Key="DayOkBackgroundBrush"          Color="{DynamicResource DayOkBackgroundColor}" />
+    <SolidColorBrush x:Key="DaySupBackgroundBrush"         Color="{DynamicResource DaySupBackgroundColor}" />
+    <SolidColorBrush x:Key="DayDueBackgroundBrush"         Color="{DynamicResource DayDueBackgroundColor}" />
+    <SolidColorBrush x:Key="PositiveIconBackgroundBrush"   Color="{DynamicResource PositiveIconBackgroundColor}" />
+    <SolidColorBrush x:Key="PositiveBadgeBackgroundBrush"  Color="{DynamicResource PositiveBadgeBackgroundColor}" />
+    <SolidColorBrush x:Key="NegativeBadgeBackgroundBrush"  Color="{DynamicResource NegativeBadgeBackgroundColor}" />
+    <SolidColorBrush x:Key="DangerHoverBackgroundBrush"    Color="{DynamicResource DangerHoverBackgroundColor}" />
+    <SolidColorBrush x:Key="DangerZoneBackgroundBrush"     Color="{DynamicResource DangerZoneBackgroundColor}" />
+    <SolidColorBrush x:Key="DayOkForegroundBrush"          Color="{DynamicResource DayOkForegroundColor}" />
+    <SolidColorBrush x:Key="DaySupForegroundBrush"         Color="{DynamicResource DaySupForegroundColor}" />
+    <SolidColorBrush x:Key="PositiveStrongBrush"           Color="{DynamicResource PositiveStrongColor}" />
+    <SolidColorBrush x:Key="PositiveValueBrush"            Color="{DynamicResource PositiveValueColor}" />
+    <SolidColorBrush x:Key="PositiveIconBrush"             Color="{DynamicResource PositiveIconColor}" />
+    <SolidColorBrush x:Key="PositiveDeltaBrush"            Color="{DynamicResource PositiveDeltaColor}" />
+    <SolidColorBrush x:Key="PositiveChipBrush"             Color="{DynamicResource PositiveChipColor}" />
+    <SolidColorBrush x:Key="NegativeStrongBrush"           Color="{DynamicResource NegativeStrongColor}" />
+    <SolidColorBrush x:Key="NegativeValueBrush"            Color="{DynamicResource NegativeValueColor}" />
+    <SolidColorBrush x:Key="NegativeChipBrush"             Color="{DynamicResource NegativeChipColor}" />
+    <SolidColorBrush x:Key="DangerForegroundBrush"         Color="{DynamicResource DangerForegroundColor}" />
+    <SolidColorBrush x:Key="DangerTitleBrush"              Color="{DynamicResource DangerTitleColor}" />
+    <SolidColorBrush x:Key="DangerCaptionBrush"            Color="{DynamicResource DangerCaptionColor}" />
+    <SolidColorBrush x:Key="DangerHoverBorderBrush"        Color="{DynamicResource DangerHoverBorderColor}" />
+    <SolidColorBrush x:Key="DangerBorderBrush"             Color="{DynamicResource DangerBorderColor}" />
+    <SolidColorBrush x:Key="DangerZoneBorderBrush"         Color="{DynamicResource DangerZoneBorderColor}" />
+    <SolidColorBrush x:Key="DangerSolidBrush"              Color="{DynamicResource DangerSolidColor}" />
+    <SolidColorBrush x:Key="LegendCompleteBrush"           Color="{DynamicResource LegendCompleteColor}" />
+    <SolidColorBrush x:Key="LegendOvertimeBrush"           Color="{DynamicResource LegendOvertimeColor}" />
+    <SolidColorBrush x:Key="LegendOwedBrush"               Color="{DynamicResource LegendOwedColor}" />
+    <SolidColorBrush x:Key="BarNormalBrush"                Color="{DynamicResource BarNormalColor}" />
+    <SolidColorBrush x:Key="BarOvertimeBrush"              Color="{DynamicResource BarOvertimeColor}" />
+    <SolidColorBrush x:Key="BarOwedBrush"                  Color="{DynamicResource BarOwedColor}" />
+    <SolidColorBrush x:Key="ChartBarPositiveBrush"         Color="{DynamicResource ChartBarPositiveColor}" />
+    <SolidColorBrush x:Key="ChartBarPositiveMutedBrush"    Color="{DynamicResource ChartBarPositiveMutedColor}" />
+    <SolidColorBrush x:Key="ChartBarNegativeBrush"         Color="{DynamicResource ChartBarNegativeColor}" />
+    <SolidColorBrush x:Key="ChartBarNegativeMutedBrush"    Color="{DynamicResource ChartBarNegativeMutedColor}" />
+    <SolidColorBrush x:Key="ChartChipPositiveBrush"        Color="{DynamicResource ChartChipPositiveColor}" />
+    <SolidColorBrush x:Key="ChartChipNegativeBrush"        Color="{DynamicResource ChartChipNegativeColor}" />
+    <SolidColorBrush x:Key="ToastIconBackgroundBrush"      Color="{DynamicResource ToastIconBackgroundColor}" />
+    <SolidColorBrush x:Key="DarkCardBackgroundBrush"       Color="{DynamicResource DarkCardBackgroundColor}" />
+    <SolidColorBrush x:Key="DarkCardBorderBrush"           Color="{DynamicResource DarkCardBorderColor}" />
+    <SolidColorBrush x:Key="DarkCardIconBackgroundBrush"   Color="{DynamicResource DarkCardIconBackgroundColor}" />
+    <SolidColorBrush x:Key="DarkCardLabelBrush"            Color="{DynamicResource DarkCardLabelColor}" />
+    <SolidColorBrush x:Key="DarkCardCaptionBrush"          Color="{DynamicResource DarkCardCaptionColor}" />
+    <SolidColorBrush x:Key="ToastBackgroundBrush"          Color="{DynamicResource ToastBackgroundColor}" />
+    <SolidColorBrush x:Key="ModalScrimBrush"               Color="{DynamicResource ModalScrimColor}" />
+    <SolidColorBrush x:Key="ShadowCardBrush"               Color="{DynamicResource ShadowCardColor}" />
+    <SolidColorBrush x:Key="ShadowRaisedBrush"             Color="{DynamicResource ShadowRaisedColor}" />
+    <SolidColorBrush x:Key="ShadowSegmentBrush"            Color="{DynamicResource ShadowSegmentColor}" />
+    <SolidColorBrush x:Key="ShadowDarkCardBrush"           Color="{DynamicResource ShadowDarkCardColor}" />
+    <SolidColorBrush x:Key="ShadowToastBrush"              Color="{DynamicResource ShadowToastColor}" />
+    <SolidColorBrush x:Key="ShadowModalBrush"              Color="{DynamicResource ShadowModalColor}" />
+
+</ResourceDictionary>

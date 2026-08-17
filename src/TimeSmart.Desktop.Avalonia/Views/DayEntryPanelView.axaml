@@ -1,0 +1,226 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:TimeSmart.Desktop.Converters"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.DayEntryPanelView"
+             x:DataType="vm:DayEntryPanelViewModel">
+
+    <!-- Colonne de droite : saisie de la journee selectionnee. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.etiquette">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="TextBlock.recap">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Pastille de statut : memes couleurs que les cases du calendrier. -->
+        <Style Selector="Border#Statut">
+            <Setter Property="Background" Value="{DynamicResource HoverSurfaceBrush}" />
+        </Style>
+        <Style Selector="Border#Statut TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.ontarget">
+            <Setter Property="Background" Value="{DynamicResource DayOkBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.ontarget TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DayOkForegroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.overtime">
+            <Setter Property="Background" Value="{DynamicResource DaySupBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.overtime TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DaySupForegroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.deficit">
+            <Setter Property="Background" Value="{DynamicResource DayDueBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.deficit TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DayDueForegroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.encours">
+            <Setter Property="Background" Value="{DynamicResource AccentChipBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border#Statut.encours TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+
+        <!-- Ecart entre temps travaille et temps prevu : vert au-dessus, gris en dessous. -->
+        <Style Selector="TextBlock.ecart">
+            <Setter Property="Foreground" Value="{DynamicResource OwedDeltaBrush}" />
+        </Style>
+        <Style Selector="TextBlock.ecart.positif">
+            <Setter Property="Foreground" Value="{DynamicResource PositiveDeltaBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource EntryPanelBackgroundBrush}"
+            BorderBrush="{DynamicResource PanelBorderBrush}"
+            BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+
+            <!-- En-tete -->
+            <StackPanel Grid.Row="0" Margin="24,22,24,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="SAISIE DE LA JOURNÉE" FontSize="10.5" FontWeight="SemiBold"
+                               LetterSpacing="0.95" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFaintBrush}" />
+                    <Button Grid.Column="1" Classes="ghost" Width="26" Height="26">
+                        <Path Data="M2.6 2.6 L9.4 9.4 M9.4 2.6 L2.6 9.4"
+                              Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
+                              StrokeLineCap="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                </Grid>
+
+                <TextBlock Text="{Binding DateLabel}" FontSize="17.5" FontWeight="SemiBold"
+                           LetterSpacing="-0.4" Margin="0,10,0,0" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                    <Border Name="Statut" CornerRadius="999" Padding="9,4"
+                            Classes.ontarget="{Binding IsStatusOnTarget}"
+                            Classes.overtime="{Binding IsStatusOvertime}"
+                            Classes.deficit="{Binding IsStatusDeficit}"
+                            Classes.encours="{Binding IsStatusPendingToday}">
+                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" />
+                    </Border>
+                    <TextBlock Text="{Binding StatusNote}" FontSize="11.5" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFaintBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Formulaire -->
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="16" Margin="24,20,24,8">
+
+                    <Grid ColumnDefinitions="*,10,*" RowDefinitions="Auto,10,Auto">
+                        <StackPanel Grid.Row="0" Grid.Column="0">
+                            <TextBlock Classes="etiquette" Text="Heure de début" />
+                            <TextBox Classes="field time"
+                                     Text="{Binding StartTime, Converter={x:Static conv:TimeTextConverter.Instance}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="2">
+                            <TextBlock Classes="etiquette" Text="Fin de journée" />
+                            <TextBox Classes="field time"
+                                     Text="{Binding EndTime, Converter={x:Static conv:TimeTextConverter.Instance}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="0">
+                            <TextBlock Classes="etiquette" Text="Début de pause" />
+                            <TextBox Classes="field time"
+                                     Text="{Binding BreakStartTime, Converter={x:Static conv:TimeTextConverter.Instance}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="2">
+                            <TextBlock Classes="etiquette" Text="Fin de pause" />
+                            <TextBox Classes="field time"
+                                     Text="{Binding BreakEndTime, Converter={x:Static conv:TimeTextConverter.Instance}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Classes="preset" Height="30" Padding="11,0"
+                                Command="{Binding ApplyStandardPresetCommand}">
+                            <TextBlock Text="Journée standard" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextStrongBrush}" />
+                        </Button>
+                        <Button Classes="preset" Height="30" Padding="11,0"
+                                Command="{Binding ApplyMorningOnlyPresetCommand}">
+                            <TextBlock Text="Matin seul" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextStrongBrush}" />
+                        </Button>
+                        <Button Classes="preset" Height="30" Padding="11,0"
+                                Command="{Binding ApplyCopyYesterdayCommand}">
+                            <TextBlock Text="Copier hier" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextStrongBrjush}" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Recapitulatif calcule -->
+                    <Border Classes="panel" Padding="15,14">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="recap" Text="Temps travaillé" />
+                                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding WorkedLabel}"
+                                           FontSize="16" FontWeight="SemiBold" LetterSpacing="-0.3" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,9,0,0">
+                                <TextBlock Classes="recap" Text="Temps prévu" />
+                                <TextBlock Grid.Column="1" Classes="mono" Text="{Binding ExpectedLabel}"
+                                           FontSize="14" Foreground="{DynamicResource TextMutedBrush}" />
+                            </Grid>
+
+                            <!-- Filet pleine largeur : il deborde du remplissage de la carte. -->
+                            <Border Height="1" Margin="-15,12" Background="{DynamicResource DividerBrush}" />
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding GapCaption}" FontSize="13" FontWeight="Medium"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextEmphasisBrush}" />
+                                <TextBlock Grid.Column="1" Classes="mono ecart" Text="{Binding GapLabel}"
+                                           FontSize="16" FontWeight="SemiBold" LetterSpacing="-0.3"
+                                           Classes.positif="{Binding IsGapPositive}" />
+                            </Grid>
+
+                            <Border Height="6" CornerRadius="4" Margin="0,12,0,0" ClipToBounds="True"
+                                    Background="{DynamicResource GaugeTrackBrush}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{Binding ExpectedGaugePercent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                                        <ColumnDefinition Width="{Binding OvertimeGaugePercent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{DynamicResource BarNormalBrush}" />
+                                    <Border Grid.Column="1" Background="{DynamicResource BarOvertimeBrush}" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel>
+                        <TextBlock Classes="etiquette" Text="Note (optionnel)" />
+                        <TextBox Classes="field note" Text="{Binding Note}"
+                                 PlaceholderText="Réunion client, déplacement…" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding ErrorMessage}" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource DangerForegroundBrush}"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Actions -->
+            <Border Grid.Row="2" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,1,0,0"
+                    Padding="24,14,24,18">
+                <StackPanel Spacing="9">
+                    <Button Classes="primary grand" Height="44" Command="{Binding SaveCommand}">
+                        <TextBlock Text="Enregistrer la journée" FontSize="14" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+
+                    <Grid ColumnDefinitions="*,8,96">
+                        <Button Grid.Column="0" Classes="outline" Height="36"
+                                Command="{Binding RevertCommand}">
+                            <TextBlock Text="Annuler les modifications" FontSize="12.5"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextBodyBrush}" />
+                        </Button>
+                        <Button Grid.Column="2" Classes="danger" Height="36"
+                                Command="{Binding ClearCommand}" IsEnabled="{Binding CanClear}">
+                            <TextBlock Text="Effacer" FontSize="12.5"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
+
+                    <TextBlock Text="Entrée pour enregistrer · Échap pour fermer" FontSize="11"
+                               TextAlignment="Center"
+                               Foreground="{DynamicResource TextHintBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

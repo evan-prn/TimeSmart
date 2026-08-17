@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:TimeSmart.Desktop.Views"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.ShellView"
+             x:DataType="vm:MainViewModel">
+
+    <!--
+      Coque en trois colonnes de la maquette : navigation 248, contenu extensible,
+      panneau de saisie 380.
+
+      Elle est separee de la fenetre pour pouvoir etre rendue hors ecran a la taille
+      exacte de la maquette (1520 x 970), que l'ecran de developpement ne permet pas
+      d'afficher. Voir tools/capturer-maquette.ps1.
+    -->
+
+    <Panel Background="{DynamicResource SurfaceBrush}">
+        <Grid ColumnDefinitions="248,*,380">
+            <views:SidebarView Grid.Column="0" DataContext="{Binding Sidebar}" />
+
+            <views:DashboardView Grid.Column="1" />
+
+            <views:DayEntryPanelView Grid.Column="2" DataContext="{Binding DayEntryPanel}" />
+        </Grid>
+
+        <!-- Notification transitoire, ancree en bas au centre comme dans la maquette. -->
+        <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,26"
+                CornerRadius="12" Padding="13,11,16,11"
+                Background="{DynamicResource ToastBackgroundBrush}"
+                BoxShadow="0 18 40 -18 #B20D1624"
+                IsVisible="{Binding Notifications.IsVisible}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Width="20" Height="20" CornerRadius="10"
+                        Background="{DynamicResource ToastIconBackgroundBrush}">
+                    <Path Data="M2.6 6.2 L4.9 8.5 L9.4 3.6"
+                          Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="{Binding Notifications.CurrentMessage}" FontSize="13"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource OnAccentBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Couche de dialogue : voile sombre plus contenu centre. -->
+        <Panel IsVisible="{Binding Dialogs.IsOpen}">
+            <Border Background="{DynamicResource ModalScrimBrush}" />
+            <ContentControl Content="{Binding Dialogs.Content}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+    </Panel>
+</UserControl>

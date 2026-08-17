@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:TimeSmart.Desktop.Converters"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.BalanceBreakdownView"
+             x:DataType="vm:BalanceBreakdownViewModel">
+
+    <!-- Repartition du solde : la valeur d'ensemble, puis sa decomposition en heures
+         normales, supplementaires et a devoir. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.ligne">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.montant">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.puce">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Couleurs conditionnelles posees par style et non en valeur locale : en Avalonia
+             une valeur locale prime sur tout style, et la classe ne pourrait jamais gagner. -->
+        <Style Selector="TextBlock.solde">
+            <Setter Property="Foreground" Value="{DynamicResource NegativeStrongBrush}" />
+        </Style>
+        <Style Selector="TextBlock.solde.positif">
+            <Setter Property="Foreground" Value="{DynamicResource PositiveStrongBrush}" />
+        </Style>
+
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="{DynamicResource NegativeBadgeBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.badge TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NegativeValueBrush}" />
+        </Style>
+        <Style Selector="Border.badge.positif">
+            <Setter Property="Background" Value="{DynamicResource PositiveBadgeBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.badge.positif TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource DayOkForegroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card" Padding="18,16,18,18">
+        <StackPanel>
+            <TextBlock Text="Solde des heures" FontSize="13.5" FontWeight="SemiBold" />
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,12,0,0">
+                <TextBlock Classes="mono solde" Text="{Binding BalanceLabel}"
+                           FontSize="34" FontWeight="Medium" LetterSpacing="-1.4"
+                           Classes.positif="{Binding IsPositive}" />
+                <Border Classes="badge" CornerRadius="999" Padding="9,4" VerticalAlignment="Center"
+                        Classes.positif="{Binding IsPositive}">
+                    <TextBlock Text="{Binding BalanceBadgeText}" FontSize="11.5" FontWeight="SemiBold" />
+                </Border>
+            </StackPanel>
+
+            <!-- Trois segments proportionnels, separes de 3 points. -->
+            <Grid Height="10" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{Binding NormalPercent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                    <ColumnDefinition Width="3" />
+                    <ColumnDefinition Width="{Binding OvertimePercent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                    <ColumnDefinition Width="3" />
+                    <ColumnDefinition Width="{Binding OwedPercent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" CornerRadius="3" Background="{DynamicResource BarNormalBrush}" />
+                <Border Grid.Column="2" CornerRadius="3" Background="{DynamicResource BarOvertimeBrush}" />
+                <Border Grid.Column="4" CornerRadius="3" Background="{DynamicResource BarOwedBrush}" />
+            </Grid>
+
+            <StackPanel Spacing="9" Margin="0,14,0,0">
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                    <Border Classes="puce" Background="{DynamicResource BarNormalBrush}" />
+                    <TextBlock Grid.Column="1" Classes="ligne" Text="Heures normales" Margin="8,0,0,0" />
+                    <TextBlock Grid.Column="2" Classes="montant" Text="{Binding NormalLabel}"
+                               HorizontalAlignment="Right" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                    <Border Classes="puce" Background="{DynamicResource BarOvertimeBrush}" />
+                    <TextBlock Grid.Column="1" Classes="ligne" Text="Heures supplémentaires" Margin="8,0,0,0" />
+                    <TextBlock Grid.Column="2" Classes="montant" Text="{Binding OvertimeLabel}"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource PositiveDeltaBrush}" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                    <Border Classes="puce" Background="{DynamicResource BarOwedBrush}" />
+                    <TextBlock Grid.Column="1" Classes="ligne" Text="Heures à devoir" Margin="8,0,0,0" />
+                    <TextBlock Grid.Column="2" Classes="montant" Text="{Binding OwedLabel}"
+                               HorizontalAlignment="Right"
+                               Foreground="{DynamicResource OwedDeltaBrush}" />
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

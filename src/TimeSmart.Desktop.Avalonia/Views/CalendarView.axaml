@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.CalendarView"
+             x:DataType="vm:MainViewModel">
+
+    <!-- Calendrier du mois : six semaines pleines, soit 42 cases, pour que la hauteur
+         de la carte ne saute pas d'un mois a l'autre. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.entete">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.74" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="TextBlock.legende">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextLegendBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Numero du jour : sa couleur suit le statut de la journee. -->
+        <Style Selector="TextBlock.num">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDayNumberBrush}" />
+        </Style>
+        <Style Selector="Button.day.ontarget TextBlock.num">
+            <Setter Property="Foreground" Value="{DynamicResource DayOkForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.overtime TextBlock.num">
+            <Setter Property="Foreground" Value="{DynamicResource DaySupForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.deficit TextBlock.num">
+            <Setter Property="Foreground" Value="{DynamicResource DayDueForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.pendingtoday TextBlock.num">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+
+        <!-- Duree travaillee, en chasse fixe sauf pour la journee en cours. -->
+        <Style Selector="TextBlock.heures">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="-0.2" />
+            <Setter Property="Foreground" Value="{DynamicResource DayNoneForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.ontarget TextBlock.heures">
+            <Setter Property="Foreground" Value="{DynamicResource DayOkForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.overtime TextBlock.heures">
+            <Setter Property="Foreground" Value="{DynamicResource DaySupForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.deficit TextBlock.heures">
+            <Setter Property="Foreground" Value="{DynamicResource DayDueForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.day.pendingtoday TextBlock.heures">
+            <Setter Property="FontFamily" Value="{StaticResource FontSans}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card" Padding="18,16,18,18">
+        <StackPanel>
+
+            <!-- Barre de navigation du mois et legende -->
+            <Grid ColumnDefinitions="Auto,*">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="stepper" Width="28" Height="28"
+                            Command="{Binding PreviousMonthCommand}">
+                        <Path Data="M7.4 2.4 L3.8 6 L7.4 9.6" Stroke="{DynamicResource TextStrongBrush}"
+                              StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <TextBlock Text="{Binding CurrentMonthLabel}" FontSize="16" FontWeight="SemiBold"
+                               LetterSpacing="-0.3" MinWidth="132" TextAlignment="Center"
+                               VerticalAlignment="Center" />
+                    <Button Classes="stepper" Width="28" Height="28"
+                            Command="{Binding NextMonthCommand}">
+                        <Path Data="M4.6 2.4 L8.2 6 L4.6 9.6" Stroke="{DynamicResource TextStrongBrush}"
+                              StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Button>
+                    <Button Classes="ghost" Height="28" Padding="10,0" Margin="4,0,0,0"
+                            Command="{Binding SelectTodayCommand}">
+                        <TextBlock Text="Aujourd'hui" FontSize="12.5" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14"
+                            HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Width="9" Height="9" CornerRadius="3" VerticalAlignment="Center"
+                                Background="{DynamicResource LegendCompleteBrush}" />
+                        <TextBlock Classes="legende" Text="Journée complète" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Width="9" Height="9" CornerRadius="3" VerticalAlignment="Center"
+                                Background="{DynamicResource LegendOvertimeBrush}" />
+                        <TextBlock Classes="legende" Text="Heures sup." />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Width="9" Height="9" CornerRadius="3" VerticalAlignment="Center"
+                                Background="{DynamicResource LegendOwedBrush}" />
+                        <TextBlock Classes="legende" Text="À devoir" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Width="9" Height="9" CornerRadius="3" VerticalAlignment="Center"
+                                Background="{DynamicResource SurfaceBrush}" BorderThickness="1"
+                                BorderBrush="{DynamicResource LegendEmptyBorderBrush}" />
+                        <TextBlock Classes="legende" Text="Aucune donnée" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- En-tetes de colonnes -->
+            <UniformGrid Columns="7" Margin="0,16,0,0">
+                <TextBlock Classes="entete" Text="LUN" />
+                <TextBlock Classes="entete" Text="MAR" />
+                <TextBlock Classes="entete" Text="MER" />
+                <TextBlock Classes="entete" Text="JEU" />
+                <TextBlock Classes="entete" Text="VEN" />
+                <TextBlock Classes="entete" Text="SAM" />
+                <TextBlock Classes="entete" Text="DIM" />
+            </UniformGrid>
+
+            <!-- Grille des jours. La marge negative compense les marges des cases,
+                 pour obtenir un ecart de 8 entre cases sans marge exterieure. -->
+            <ItemsControl ItemsSource="{Binding CalendarDays}" Margin="-4,4,-4,-4">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="7" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CalendarDayViewModel">
+                        <Button Classes="day" Height="60" Margin="4" Padding="8,7"
+                                IsEnabled="{Binding IsClickable}"
+                                Classes.ontarget="{Binding IsOnTargetCell}"
+                                Classes.overtime="{Binding IsOvertimeCell}"
+                                Classes.deficit="{Binding IsDeficitCell}"
+                                Classes.weekend="{Binding IsWeekendCell}"
+                                Classes.outofmonth="{Binding IsOutOfMonthCell}"
+                                Classes.pendingtoday="{Binding IsPendingTodayCell}"
+                                Classes.future="{Binding IsFuture}"
+                                Classes.selected="{Binding IsSelected}"
+                                Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).DayClickedCommand}"
+                                CommandParameter="{Binding Date}">
+                            <Grid RowDefinitions="Auto,*">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="num" Text="{Binding DayNumber}" />
+                                    <Ellipse Grid.Column="1" Width="6" Height="6" VerticalAlignment="Center"
+                                             Fill="{DynamicResource AccentBrush}"
+                                             IsVisible="{Binding IsPendingTodayCell}" />
+                                </Grid>
+                                <TextBlock Grid.Row="1" Classes="heures" Text="{Binding HoursLabel}"
+                                           VerticalAlignment="Bottom" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>

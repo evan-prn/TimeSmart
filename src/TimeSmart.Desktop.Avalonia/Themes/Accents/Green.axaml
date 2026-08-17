@@ -1,0 +1,54 @@
+<!-- GENERE PAR design/generer_palette.py - NE PAS EDITER A LA MAIN. Accent : Green. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="AccentColor"               >#1B683E</Color>
+            <Color x:Key="AccentHoverColor"          >#00542D</Color>
+            <Color x:Key="AccentPressedColor"        >#004D29</Color>
+            <Color x:Key="AccentSoftColor"           >#DCEDE1</Color>
+            <Color x:Key="AccentChipBackgroundColor" >#E1F7E7</Color>
+            <Color x:Key="AvatarBackgroundColor"     >#DCEDE1</Color>
+            <Color x:Key="AccentGlowColor"           >#E61B683E</Color>
+            <Color x:Key="AccentGlowStrongColor"     >#F21B683E</Color>
+            <Color x:Key="AccentGlowSoftColor"       >#991B683E</Color>
+            <Color x:Key="AccentFocusRingColor"      >#1F1B683E</Color>
+            <BoxShadows x:Key="AccentLogoShadow"          >0 6 14 -8 #E61B683E</BoxShadows>
+            <BoxShadows x:Key="AccentButtonShadow"        >0 8 18 -10 #E61B683E</BoxShadows>
+            <BoxShadows x:Key="AccentSaveShadow"          >0 10 22 -12 #F21B683E</BoxShadows>
+            <BoxShadows x:Key="AccentSelectShadow"        >0 6 16 -8 #991B683E</BoxShadows>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <Color x:Key="AccentColor"               >#50986B</Color>
+            <Color x:Key="AccentHoverColor"          >#62AB7D</Color>
+            <Color x:Key="AccentPressedColor"        >#6FB789</Color>
+            <Color x:Key="AccentSoftColor"           >#1A3424</Color>
+            <Color x:Key="AccentChipBackgroundColor" >#12301E</Color>
+            <Color x:Key="AvatarBackgroundColor"     >#1A3424</Color>
+            <Color x:Key="AccentGlowColor"           >#8C50986B</Color>
+            <Color x:Key="AccentGlowStrongColor"     >#9950986B</Color>
+            <Color x:Key="AccentGlowSoftColor"       >#6650986B</Color>
+            <Color x:Key="AccentFocusRingColor"      >#3850986B</Color>
+            <BoxShadows x:Key="AccentLogoShadow"          >0 6 14 -8 #8C50986B</BoxShadows>
+            <BoxShadows x:Key="AccentButtonShadow"        >0 8 18 -10 #8C50986B</BoxShadows>
+            <BoxShadows x:Key="AccentSaveShadow"          >0 10 22 -12 #9950986B</BoxShadows>
+            <BoxShadows x:Key="AccentSelectShadow"        >0 6 16 -8 #6650986B</BoxShadows>
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+
+    <SolidColorBrush x:Key="AccentBrush"                Color="{DynamicResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush"           Color="{DynamicResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentPressedBrush"         Color="{DynamicResource AccentPressedColor}" />
+    <SolidColorBrush x:Key="AccentSoftBrush"            Color="{DynamicResource AccentSoftColor}" />
+    <SolidColorBrush x:Key="AccentChipBackgroundBrush"  Color="{DynamicResource AccentChipBackgroundColor}" />
+    <SolidColorBrush x:Key="AvatarBackgroundBrush"      Color="{DynamicResource AvatarBackgroundColor}" />
+    <SolidColorBrush x:Key="AccentGlowBrush"            Color="{DynamicResource AccentGlowColor}" />
+    <SolidColorBrush x:Key="AccentGlowStrongBrush"      Color="{DynamicResource AccentGlowStrongColor}" />
+    <SolidColorBrush x:Key="AccentGlowSoftBrush"        Color="{DynamicResource AccentGlowSoftColor}" />
+    <SolidColorBrush x:Key="AccentFocusRingBrush"       Color="{DynamicResource AccentFocusRingColor}" />
+
+</ResourceDictionary>
