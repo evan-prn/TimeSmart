@@ -558,21 +558,49 @@
                             <Border Margin="0,18,0,0" CornerRadius="12" Padding="15,14" BorderThickness="1"
                                     Background="{DynamicResource DangerZoneBackgroundBrush}"
                                     BorderBrush="{DynamicResource DangerZoneBorderBrush}">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Réinitialiser toutes les données" FontSize="13.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource DangerTitleBrush}" />
-                                        <TextBlock Text="Supprime définitivement l'historique et le solde"
-                                                   FontSize="12" Margin="0,2,0,0"
-                                                   Foreground="{DynamicResource DangerCaptionBrush}" />
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Réinitialiser toutes les données" FontSize="13.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DangerTitleBrush}" />
+                                            <TextBlock Text="Supprime définitivement l'historique et le solde"
+                                                       FontSize="12" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource DangerCaptionBrush}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="danger" Height="34" Padding="13,0"
+                                                VerticalAlignment="Center" Command="{Binding StartResetCommand}"
+                                                IsVisible="{Binding !IsResetConfirming}">
+                                            <TextBlock Text="Réinitialiser" FontSize="12.5" FontWeight="Medium"
+                                                       VerticalAlignment="Center" />
+                                        </Button>
+                                    </Grid>
+
+                                    <!-- Confirmation en ligne plutôt qu'en fenêtre : la couche de
+                                         dialogue n'en affiche qu'une à la fois, et les paramètres
+                                         l'occupent déjà. -->
+                                    <StackPanel IsVisible="{Binding IsResetConfirming}" Margin="0,14,0,0">
+                                        <TextBlock FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource DangerCaptionBrush}"
+                                                   Text="Cette action est irréversible. Saisissez SUPPRIMER pour confirmer." />
+                                        <Grid ColumnDefinitions="*,8,Auto,8,Auto" Margin="0,10,0,0">
+                                            <TextBox Classes="field" Grid.Column="0" Height="36" Padding="11,0"
+                                                     FontSize="13" VerticalContentAlignment="Center"
+                                                     Text="{Binding ResetConfirmationText}" />
+                                            <Button Grid.Column="2" Classes="outline" Height="36" Padding="14,0"
+                                                    Command="{Binding CancelResetCommand}">
+                                                <TextBlock Text="Annuler" FontSize="12.5" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TextStrongBrush}" />
+                                            </Button>
+                                            <Button Grid.Column="4" Classes="dangerPlein" Height="36" Padding="14,0"
+                                                    Command="{Binding ConfirmResetCommand}"
+                                                    IsEnabled="{Binding CanConfirmReset}">
+                                                <TextBlock Text="Tout supprimer" FontSize="12.5" FontWeight="Medium"
+                                                           VerticalAlignment="Center" />
+                                            </Button>
+                                        </Grid>
                                     </StackPanel>
-                                    <Button Grid.Column="1" Classes="danger" Height="34" Padding="13,0"
-                                            VerticalAlignment="Center" Command="{Binding ResetDataCommand}">
-                                        <TextBlock Text="Réinitialiser" FontSize="12.5" FontWeight="Medium"
-                                                   VerticalAlignment="Center" />
-                                    </Button>
-                                </Grid>
+                                </StackPanel>
                             </Border>
                         </StackPanel>
                     </Panel>

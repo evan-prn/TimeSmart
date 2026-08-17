@@ -16,7 +16,9 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly WorkSummaryService _workSummaryService;
     private readonly UserProfileService _userProfileService;
     private readonly AppPreferencesService _preferencesService;
+    private readonly WorkDayExportService _exportService;
     private readonly IDialogService _dialogService;
+    private readonly IFileDialogService _fileDialogService;
     private readonly INotificationService _notificationService;
     private readonly ThemeService _themeService;
 
@@ -60,7 +62,9 @@ public sealed partial class MainViewModel : ObservableObject
         WorkSummaryService workSummaryService,
         UserProfileService userProfileService,
         AppPreferencesService preferencesService,
+        WorkDayExportService exportService,
         IDialogService dialogService,
+        IFileDialogService fileDialogService,
         INotificationService notificationService,
         ThemeService themeService)
     {
@@ -69,7 +73,9 @@ public sealed partial class MainViewModel : ObservableObject
         _workSummaryService = workSummaryService;
         _userProfileService = userProfileService;
         _preferencesService = preferencesService;
+        _exportService = exportService;
         _dialogService = dialogService;
+        _fileDialogService = fileDialogService;
         _notificationService = notificationService;
         _themeService = themeService;
 
@@ -143,8 +149,9 @@ public sealed partial class MainViewModel : ObservableObject
         var stats = await _workSummaryService.GetDashboardStatsAsync();
 
         var dialogViewModel = new SettingsViewModel(
-            _workScheduleService, _userProfileService, _preferencesService,
-            _dialogService, _themeService, schedule, profile, preferences, stats);
+            _workScheduleService, _userProfileService, _preferencesService, _exportService,
+            _dialogService, _fileDialogService, _notificationService, _themeService,
+            schedule, profile, preferences, stats);
 
         var view = new SettingsView { DataContext = dialogViewModel };
         var saved = await _dialogService.ShowAsync(view);

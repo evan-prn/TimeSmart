@@ -23,12 +23,15 @@ public static class CaptureHorsEcran
     public const double LargeurMaquette = 1520;
     public const double HauteurMaquette = 970;
 
-    /// <summary>Lit <c>--capture &lt;chemin&gt;</c> dans les arguments de la ligne de commande.</summary>
-    public static string? CheminDemande(string[] arguments)
+    /// <summary>Valeur d'un argument nommé, ou null s'il est absent ou sans valeur.</summary>
+    public static string? Valeur(string[] arguments, string nom)
     {
-        var position = Array.IndexOf(arguments, "--capture");
+        var position = Array.IndexOf(arguments, nom);
         return position >= 0 && position + 1 < arguments.Length ? arguments[position + 1] : null;
     }
+
+    /// <summary>Lit <c>--capture &lt;chemin&gt;</c> dans les arguments de la ligne de commande.</summary>
+    public static string? CheminDemande(string[] arguments) => Valeur(arguments, "--capture");
 
     /// <summary>Lit <c>--theme Light|Dark</c>, pour capturer une variante sans modifier les préférences.</summary>
     public static Domain.AppTheme? ThemeDemande(string[] arguments)

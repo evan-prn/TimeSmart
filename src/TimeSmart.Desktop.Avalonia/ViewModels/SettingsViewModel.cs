@@ -27,7 +27,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly WorkScheduleService _scheduleService;
     private readonly UserProfileService _userProfileService;
     private readonly AppPreferencesService _preferencesService;
+    private readonly WorkDayExportService _exportService;
     private readonly IDialogService _dialogService;
+    private readonly IFileDialogService _fileDialogService;
+    private readonly INotificationService _notificationService;
     private readonly ThemeService _themeService;
 
     private readonly AppTheme _themeInitial;
@@ -201,7 +204,21 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _autoBackup;
     [ObservableProperty] private string _exportDirectory;
 
-    public string RecordedDaysLabel { get; }
+    [ObservableProperty] private string _recordedDaysLabel;
+
+    /// <summary>Mot à saisir pour confirmer la réinitialisation.</summary>
+    public const string MotDeConfirmation = "SUPPRIMER";
+
+    [ObservableProperty] private bool _isResetConfirming;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanConfirmReset))]
+    private string _resetConfirmationText = string.Empty;
+
+    // Une suppression définitive derrière un simple clic finit toujours par arriver par
+    // accident : on exige de recopier un mot, ce qui force à lire ce qu'on fait.
+    public bool CanConfirmReset =>
+        string.Equals(ResetConfirmationText.Trim(), MotDeConfirmation, StringComparison.Ordinal);
 
     // ---------------------------------------------------------------- État
 
@@ -211,7 +228,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         WorkScheduleService scheduleService,
         UserProfileService userProfileService,
         AppPreferencesService preferencesService,
+        WorkDayExportService exportService,
         IDialogService dialogService,
+        IFileDialogService fileDialogService,
+        INotificationService notificationService,
         ThemeService themeService,
         WeeklySchedule schedule,
         UserProfile profile,
@@ -221,7 +241,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         _scheduleService = scheduleService;
         _userProfileService = userProfileService;
         _preferencesService = preferencesService;
+        _exportService = exportService;
         _dialogService = dialogService;
+        _fileDialogService = fileDialogService;
+        _notificationService = notificationService;
         _themeService = themeService;
 
         _firstName = profile.FirstName;
@@ -260,7 +283,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "TimeSmart")
             : preferences.ExportDirectory;
 
-        RecordedDaysLabel = stats.FirstEntryDate is { } premiere
+        _recordedDaysLabel = stats.FirstEntryDate is { } premiere
             ? $"{stats.DaysRecordedCount} journée{(stats.DaysRecordedCount > 1 ? "s" : "")} enregistrée{(stats.DaysRecordedCount > 1 ? "s" : "")} depuis {premiere.ToDateTime(TimeOnly.MinValue).ToString("MMMM yyyy", French)}"
             : "Aucune journée enregistrée pour l'instant";
     }
@@ -316,21 +339,112 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    // Les quatre commandes ci-dessous sont implémentées à l'étape suivante (exports et
-    // réinitialisation). En attendant elles le disent, plutôt que de ne rien faire.
-    private const string PasEncore = "Cette action arrive à la prochaine étape.";
+    [RelayCommand]
+    private async Task ExportCsvAsync()
+    {
+        ErrorMessage = null;
+
+        var lignes = await _exportService.GetAllRowsAsync();
+        if (lignes.Count == 0)
+        {
+            ErrorMessage = "Aucune journée à exporter.";
+            return;
+        }
+
+        var chemin = await _fileDialogService.AskSaveFilePathAsync(
+            $"TimeSmart-{DateTime.Today:yyyy-MM-dd}", "csv", "Fichier CSV");
+        if (chemin is null)
+            return;
+
+        try
+        {
+            await CsvExportWriter.WriteAsync(chemin, lignes);
+            _notificationService.Show($"{lignes.Count} journées exportées en CSV");
+        }
+        catch (IOException ex)
+        {
+            ErrorMessage = $"Écriture impossible : {ex.Message}";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ErrorMessage = "Écriture refusée à cet emplacement.";
+        }
+    }
 
     [RelayCommand]
-    private void ExportCsv() => ErrorMessage = PasEncore;
+    private async Task ExportPdfAsync()
+    {
+        ErrorMessage = null;
+
+        // On exporte le mois courant s'il contient des saisies, sinon le dernier mois
+        // qui en contient : produire un relevé vide n'aurait aucun intérêt.
+        var moisAvecSaisies = await _exportService.GetMonthsWithEntriesAsync();
+        if (moisAvecSaisies.Count == 0)
+        {
+            ErrorMessage = "Aucune journée à exporter.";
+            return;
+        }
+
+        var aujourdhui = DateOnly.FromDateTime(DateTime.Today);
+        var moisCourant = new DateOnly(aujourdhui.Year, aujourdhui.Month, 1);
+        var mois = moisAvecSaisies.Contains(moisCourant) ? moisCourant : moisAvecSaisies[0];
+
+        var lignes = await _exportService.GetMonthRowsAsync(mois.Year, mois.Month);
+        var chemin = await _fileDialogService.AskSaveFilePathAsync(
+            $"TimeSmart-{mois:yyyy-MM}", "pdf", "Document PDF");
+        if (chemin is null)
+            return;
+
+        try
+        {
+            PdfExportWriter.Write(chemin, lignes, mois, $"{FirstName} {LastName}".Trim());
+            _notificationService.Show($"Relevé de {mois:MMMM yyyy} exporté en PDF");
+        }
+        catch (IOException ex)
+        {
+            ErrorMessage = $"Écriture impossible : {ex.Message}";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            ErrorMessage = "Écriture refusée à cet emplacement.";
+        }
+    }
 
     [RelayCommand]
-    private void ExportPdf() => ErrorMessage = PasEncore;
+    private async Task ChooseExportDirectoryAsync()
+    {
+        var dossier = await _fileDialogService.AskFolderPathAsync("Dossier d'export", ExportDirectory);
+        if (dossier is not null)
+            ExportDirectory = dossier;
+    }
 
     [RelayCommand]
-    private void ChooseExportDirectory() => ErrorMessage = PasEncore;
+    private void StartReset()
+    {
+        ErrorMessage = null;
+        ResetConfirmationText = string.Empty;
+        IsResetConfirming = true;
+    }
 
     [RelayCommand]
-    private void ResetData() => ErrorMessage = PasEncore;
+    private void CancelReset()
+    {
+        IsResetConfirming = false;
+        ResetConfirmationText = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task ConfirmResetAsync()
+    {
+        if (!CanConfirmReset)
+            return;
+
+        var supprimees = await _exportService.DeleteAllWorkDaysAsync();
+        IsResetConfirming = false;
+        ResetConfirmationText = string.Empty;
+        RecordedDaysLabel = "Aucune journée enregistrée pour l'instant";
+        _notificationService.Show($"{supprimees} journées supprimées");
+    }
 
     [RelayCommand]
     private void Cancel()

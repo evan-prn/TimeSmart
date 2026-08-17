@@ -229,6 +229,21 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
+    <!-- Bouton destructif plein : confirmation d'une suppression definitive. -->
+    <Style Selector="Button.dangerPlein /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource DangerSolidBrush}" />
+        <Setter Property="CornerRadius" Value="9" />
+    </Style>
+    <Style Selector="Button.dangerPlein:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NegativeStrongBrush}" />
+    </Style>
+    <Style Selector="Button.dangerPlein TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+    </Style>
+    <Style Selector="Button.dangerPlein:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
     <!-- ==================== Interrupteur ==================== -->
 
     <!-- Le ToggleSwitch de Fluent a son propre dessin et ses propres dimensions.

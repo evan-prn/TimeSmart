@@ -43,6 +43,7 @@ public partial class App : global::Avalonia.Application
                 {
                     services.AddTimeSmartInfrastructure(chaineConnexion);
                     services.AddSingleton<IDialogService, OverlayDialogService>();
+                    services.AddSingleton<IFileDialogService, FileDialogService>();
                     services.AddSingleton<INotificationService, ToastNotificationService>();
                     services.AddSingleton(new ThemeService(this));
                     services.AddSingleton<MainViewModel>();
@@ -64,11 +65,30 @@ public partial class App : global::Avalonia.Application
                 // Fixé avant toute construction de ViewModel, sinon le premier rendu
                 // afficherait des durées au format précédent.
                 DurationFormatter.CurrentFormat = preferences.DurationFormat;
+
+                // QuestPDF exige une licence déclarée avant toute génération. La licence
+                // Community est gratuite en dessous d'un million de dollars de chiffre
+                // d'affaires annuel, ce qui couvre l'usage personnel comme la petite
+                // structure. À revoir si TimeSmart devient un produit vendu.
+                QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
             }
 
             _host.Start();
 
             var arguments = desktop.Args ?? [];
+
+            // Exports en ligne de commande : utiles pour automatiser un relevé mensuel
+            // sans ouvrir l'application, et seul moyen d'éprouver les fichiers produits
+            // dans un rendu hors écran, où aucune boîte de dialogue ne peut s'ouvrir.
+            var cheminCsv = CaptureHorsEcran.Valeur(arguments, "--export-csv");
+            var cheminPdf = CaptureHorsEcran.Valeur(arguments, "--export-pdf");
+            if (cheminCsv is not null || cheminPdf is not null)
+            {
+                LancerExport(desktop, cheminCsv, cheminPdf);
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
+
             var cheminCapture = CaptureHorsEcran.CheminDemande(arguments);
             if (cheminCapture is not null)
             {
@@ -90,6 +110,53 @@ public partial class App : global::Avalonia.Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>Écrit les exports demandés puis quitte, sans ouvrir de fenêtre.</summary>
+    private void LancerExport(IClassicDesktopStyleApplicationLifetime desktop, string? cheminCsv, string? cheminPdf)
+    {
+        desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+        Dispatcher.UIThread.Post(async () =>
+        {
+            var code = 0;
+            try
+            {
+                using var portee = _host!.Services.CreateScope();
+                var exports = portee.ServiceProvider.GetRequiredService<WorkDayExportService>();
+
+                if (cheminCsv is not null)
+                {
+                    var lignes = await exports.GetAllRowsAsync();
+                    await CsvExportWriter.WriteAsync(cheminCsv, lignes);
+                    Console.WriteLine($"CSV : {lignes.Count} journées vers {cheminCsv}");
+                }
+
+                if (cheminPdf is not null)
+                {
+                    var mois = (await exports.GetMonthsWithEntriesAsync()).FirstOrDefault();
+                    if (mois == default)
+                        throw new InvalidOperationException("Aucune journée saisie, rien à exporter.");
+
+                    var lignes = await exports.GetMonthRowsAsync(mois.Year, mois.Month);
+                    var profil = await portee.ServiceProvider
+                        .GetRequiredService<UserProfileService>().GetAsync();
+                    PdfExportWriter.Write(cheminPdf, lignes, mois, profil.FullName);
+                    Console.WriteLine($"PDF : {lignes.Count} journées de {mois:yyyy-MM} vers {cheminPdf}");
+                }
+            }
+            catch (Exception ex)
+            {
+                JournaliserErreur(ex);
+                Console.Error.WriteLine(ex.Message);
+                code = 1;
+            }
+            finally
+            {
+                _host?.Dispose();
+                desktop.Shutdown(code);
+            }
+        });
     }
 
     /// <summary>Rend la coque dans un fichier puis quitte, sans jamais ouvrir de fenêtre.</summary>
@@ -120,7 +187,12 @@ public partial class App : global::Avalonia.Application
                     if (_host.Services.GetRequiredService<IDialogService>().Content
                         is { DataContext: SettingsViewModel parametres })
                     {
-                        parametres.SelectTabCommand.Execute(ongletParametres);
+                        // "donnees-reset" ouvre l'onglet Données confirmation dépliée :
+                        // c'est le seul moyen d'en obtenir un rendu sans clic.
+                        var reset = ongletParametres.EndsWith("-reset", StringComparison.Ordinal);
+                        parametres.SelectTabCommand.Execute(reset ? "donnees" : ongletParametres);
+                        if (reset)
+                            parametres.StartResetCommand.Execute(null);
                     }
                 }
 

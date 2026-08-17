@@ -46,4 +46,10 @@ public sealed class WorkDayRepository : IWorkDayRepository
         _dbContext.WorkDays.Remove(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    // ExecuteDeleteAsync émet un DELETE unique au lieu de charger toutes les entités
+    // pour les marquer une à une : sur plusieurs années de saisies, la différence
+    // n'est pas anecdotique.
+    public Task<int> DeleteAllAsync(CancellationToken cancellationToken = default)
+        => _dbContext.WorkDays.ExecuteDeleteAsync(cancellationToken);
 }

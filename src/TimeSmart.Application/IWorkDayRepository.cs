@@ -10,4 +10,7 @@ public interface IWorkDayRepository
     Task AddAsync(WorkDay workDay, CancellationToken cancellationToken = default);
     Task UpdateAsync(WorkDay workDay, CancellationToken cancellationToken = default);
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Supprime toutes les journées et retourne le nombre de lignes effacées.</summary>
+    Task<int> DeleteAllAsync(CancellationToken cancellationToken = default);
 }
