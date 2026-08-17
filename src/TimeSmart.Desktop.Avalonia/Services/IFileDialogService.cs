@@ -12,4 +12,7 @@ public interface IFileDialogService
 
     /// <summary>Demande un dossier. Retourne null si l'utilisateur annule.</summary>
     Task<string?> AskFolderPathAsync(string title, string? startingPath = null);
+
+    /// <summary>Demande un fichier existant. Retourne null si l'utilisateur annule.</summary>
+    Task<string?> AskOpenFilePathAsync(string title, string description, IReadOnlyList<string> patterns);
 }

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TimeSmart.Application;
@@ -107,6 +108,55 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string TimeZoneId => SelectedTimeZone?.Id ?? TimeZoneInfo.Local.Id;
 
     public string FullName => $"{FirstName} {LastName}".Trim();
+
+    // --- Photo de profil ---
+
+    // Les octets en attente d'enregistrement. Le drapeau distingue « pas touché » de
+    // « retirée » : dans les deux cas la valeur est nulle, mais seule la seconde doit
+    // effacer la photo existante.
+    private byte[]? _photoEnAttente;
+    private bool _photoModifiee;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPhoto))]
+    [NotifyPropertyChangedFor(nameof(ShowInitials))]
+    private Bitmap? _photo;
+
+    public bool HasPhoto => Photo is not null;
+
+    /// <summary>Les initiales ne s'affichent qu'en l'absence de photo.</summary>
+    public bool ShowInitials => Photo is null;
+
+    [RelayCommand]
+    private async Task ChoosePhotoAsync()
+    {
+        ErrorMessage = null;
+
+        var chemin = await _fileDialogService.AskOpenFilePathAsync(
+            "Choisir une photo de profil", "Images", ProfilePhotoImporter.MotifsAcceptes);
+        if (chemin is null)
+            return;
+
+        var resultat = ProfilePhotoImporter.Importer(chemin);
+        if (resultat.Erreur is not null)
+        {
+            ErrorMessage = resultat.Erreur;
+            return;
+        }
+
+        _photoEnAttente = resultat.Data;
+        _photoModifiee = true;
+        Photo = ProfilePhotoImporter.Charger(resultat.Data);
+    }
+
+    [RelayCommand]
+    private void RemovePhoto()
+    {
+        ErrorMessage = null;
+        _photoEnAttente = null;
+        _photoModifiee = true;
+        Photo = null;
+    }
 
     public string Initials
     {
@@ -249,6 +299,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         _firstName = profile.FirstName;
         _lastName = profile.LastName;
+        _photo = ProfilePhotoImporter.Charger(profile.PhotoData);
         _email = preferences.Email;
         _jobTitle = preferences.JobTitle;
         // Un fuseau enregistré peut avoir disparu du système (machine changée, mise à
@@ -319,6 +370,8 @@ public sealed partial class SettingsViewModel : ObservableObject
                 d[4].Duration, d[5].Duration, d[6].Duration);
 
             await _userProfileService.UpdateAsync(FirstName, LastName);
+            if (_photoModifiee)
+                await _userProfileService.UpdatePhotoAsync(_photoEnAttente);
             await _preferencesService.UpdateProfileDetailsAsync(Email, JobTitle, TimeZoneId);
             await _preferencesService.UpdateWorkRulesAsync(
                 RoundingMinutes, TimeSpan.FromMinutes(DefaultBreakMinutes), CarryOverBalance);

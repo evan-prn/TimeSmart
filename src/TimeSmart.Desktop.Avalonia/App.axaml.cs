@@ -232,6 +232,23 @@ public partial class App : global::Avalonia.Application
                     await Task.Delay(250);
                 }
 
+                // Applique une photo de profil sans passer par la boîte de dialogue,
+                // qu'un rendu hors écran ne peut pas ouvrir.
+                if (CaptureHorsEcran.Valeur(desktopArgs, "--photo") is { } cheminPhoto)
+                {
+                    var resultat = ProfilePhotoImporter.Importer(cheminPhoto);
+                    if (resultat.Erreur is not null)
+                        throw new InvalidOperationException(resultat.Erreur);
+
+                    // Le même service que celui du modèle principal, et non une portée
+                    // neuve : un autre contexte EF laisserait l'entité déjà chargée en
+                    // cache, et la photo n'apparaîtrait qu'au prochain démarrage.
+                    await _host.Services.GetRequiredService<UserProfileService>()
+                        .UpdatePhotoAsync(resultat.Data);
+
+                    await modele.LoadedCommand.ExecuteAsync(null);
+                }
+
                 // Bascule sur un autre écran. On passe par la commande de la barre
                 // latérale, donc par le chargement à la demande qu'elle déclenche.
                 if (CaptureHorsEcran.Valeur(desktopArgs, "--ecran") is { } ecran)

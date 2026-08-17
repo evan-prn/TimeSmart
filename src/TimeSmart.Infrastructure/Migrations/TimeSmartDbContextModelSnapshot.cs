@@ -122,6 +122,10 @@ namespace TimeSmart.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<byte[]>("PhotoData")
+                        .HasMaxLength(524288)
+                        .HasColumnType("BLOB");
+
                     b.HasKey("Id");
 
                     b.ToTable("UserProfiles");

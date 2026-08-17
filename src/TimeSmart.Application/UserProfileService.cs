@@ -20,4 +20,17 @@ public sealed class UserProfileService
         profile.Update(firstName, lastName);
         await _repository.SaveAsync(profile, cancellationToken);
     }
+
+    /// <summary>Enregistre la photo de profil, ou la retire si <paramref name="photoData"/> est null.</summary>
+    public async Task UpdatePhotoAsync(byte[]? photoData, CancellationToken cancellationToken = default)
+    {
+        var profile = await _repository.GetAsync(cancellationToken);
+
+        if (photoData is { Length: > 0 })
+            profile.SetPhoto(photoData);
+        else
+            profile.ClearPhoto();
+
+        await _repository.SaveAsync(profile, cancellationToken);
+    }
 }

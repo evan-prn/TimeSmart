@@ -1,6 +1,8 @@
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TimeSmart.Application;
+using TimeSmart.Desktop.Services;
 using TimeSmart.Domain;
 
 namespace TimeSmart.Desktop.ViewModels;
@@ -16,6 +18,13 @@ public sealed partial class SidebarViewModel : ObservableObject
     [ObservableProperty] private string _weekContractedLabel = "/ 0h00";
     [ObservableProperty] private double _weekProgressPercent;
     [ObservableProperty] private string _weekRemainingLabel = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowInitials))]
+    private Bitmap? _photo;
+
+    /// <summary>Les initiales ne s'affichent qu'en l'absence de photo.</summary>
+    public bool ShowInitials => Photo is null;
 
     [ObservableProperty] private string _initials = string.Empty;
     [ObservableProperty] private string _firstName = string.Empty;
@@ -59,6 +68,7 @@ public sealed partial class SidebarViewModel : ObservableObject
 
     public void UpdateProfile(UserProfile profile, TimeSpan weeklyContract)
     {
+        Photo = ProfilePhotoImporter.Charger(profile.PhotoData);
         Initials = profile.Initials;
         FirstName = profile.FirstName;
         FullName = profile.FullName;

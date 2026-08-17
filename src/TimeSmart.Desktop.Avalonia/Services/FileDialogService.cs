@@ -52,6 +52,26 @@ public sealed class FileDialogService : IFileDialogService
         return fichier?.TryGetLocalPath();
     }
 
+    public async Task<string?> AskOpenFilePathAsync(
+        string title, string description, IReadOnlyList<string> patterns)
+    {
+        var fenetre = FenetrePrincipale;
+        if (fenetre is null)
+            return null;
+
+        var fichiers = await fenetre.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType(description) { Patterns = [.. patterns] },
+            ],
+        });
+
+        return fichiers.Count > 0 ? fichiers[0].TryGetLocalPath() : null;
+    }
+
     public async Task<string?> AskFolderPathAsync(string title, string? startingPath = null)
     {
         var fenetre = FenetrePrincipale;

@@ -174,11 +174,15 @@
             <Border Grid.Row="5" BorderBrush="{DynamicResource PanelBorderBrush}"
                     BorderThickness="0,1,0,0" Padding="14,12">
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Border Width="34" Height="34" CornerRadius="10"
+                    <Border Width="34" Height="34" CornerRadius="10" ClipToBounds="True"
                             Background="{DynamicResource AvatarBackgroundBrush}">
-                        <TextBlock Text="{Binding Initials}" FontSize="12.5" FontWeight="Bold"
-                                   LetterSpacing="0.3" Foreground="{DynamicResource AccentBrush}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Panel>
+                            <TextBlock Text="{Binding Initials}" FontSize="12.5" FontWeight="Bold"
+                                       LetterSpacing="0.3" Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="{Binding ShowInitials}" />
+                            <Image Source="{Binding Photo}" Stretch="UniformToFill" />
+                        </Panel>
                     </Border>
                     <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding FullName}" FontSize="13.5" FontWeight="SemiBold"

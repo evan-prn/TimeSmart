@@ -46,8 +46,10 @@ public sealed class TimeSmartDbContext : DbContext
             entity.HasKey(p => p.Id);
             entity.Property(p => p.FirstName).IsRequired().HasMaxLength(100);
             entity.Property(p => p.LastName).IsRequired().HasMaxLength(100);
+            entity.Property(p => p.PhotoData).HasMaxLength(UserProfile.PhotoMaximumOctets);
             entity.Ignore(p => p.FullName);
             entity.Ignore(p => p.Initials);
+            entity.Ignore(p => p.HasPhoto);
             entity.HasData(UserProfile.CreateDefault(UserProfile.SingletonId));
         });
 
