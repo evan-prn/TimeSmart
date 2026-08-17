@@ -15,12 +15,23 @@
     -->
 
     <Panel Background="{DynamicResource SurfaceBrush}">
-        <Grid ColumnDefinitions="248,*,380">
+        <!-- La troisième colonne est en Auto : masqué, le panneau de saisie ne réserve
+             plus aucune largeur, et le contenu occupe la place. -->
+        <Grid ColumnDefinitions="248,*,Auto">
             <views:SidebarView Grid.Column="0" DataContext="{Binding Sidebar}" />
 
-            <views:DashboardView Grid.Column="1" />
+            <Panel Grid.Column="1">
+                <views:DashboardView IsVisible="{Binding IsDashboardActive}" />
+                <views:CalendarScreenView IsVisible="{Binding IsCalendarActive}" />
+                <views:HistoryView DataContext="{Binding History}"
+                                   IsVisible="{Binding $parent[views:ShellView].((vm:MainViewModel)DataContext).IsHistoryActive}" />
+                <views:StatisticsView DataContext="{Binding Statistics}"
+                                      IsVisible="{Binding $parent[views:ShellView].((vm:MainViewModel)DataContext).IsStatisticsActive}" />
+            </Panel>
 
-            <views:DayEntryPanelView Grid.Column="2" DataContext="{Binding DayEntryPanel}" />
+            <views:DayEntryPanelView Grid.Column="2" Width="380"
+                                     DataContext="{Binding DayEntryPanel}"
+                                     IsVisible="{Binding $parent[views:ShellView].((vm:MainViewModel)DataContext).IsEntryPanelVisible}" />
         </Grid>
 
         <!-- Notification transitoire, ancree en bas au centre comme dans la maquette. -->

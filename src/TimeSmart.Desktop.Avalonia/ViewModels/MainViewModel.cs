@@ -44,6 +44,14 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private double _calendarCellHeight = 60;
 
+    // Totaux du mois affiché, pour l'écran Calendrier. Le tableau de bord raisonne en
+    // solde courant, cet écran en bilan du mois qu'on est en train de regarder.
+    [ObservableProperty] private string _monthWorkedLabel = "—";
+    [ObservableProperty] private string _monthExpectedLabel = "—";
+    [ObservableProperty] private string _monthDeltaLabel = "—";
+    [ObservableProperty] private string _monthDaysLabel = string.Empty;
+    [ObservableProperty] private bool _isMonthDeltaPositive = true;
+
     public ObservableCollection<CalendarDayViewModel> CalendarDays { get; } = new();
 
     public SidebarViewModel Sidebar { get; } = new();
@@ -51,6 +59,24 @@ public sealed partial class MainViewModel : ObservableObject
     public BalanceBreakdownViewModel BalanceBreakdown { get; } = new();
     public BalanceTrendViewModel BalanceTrend { get; } = new();
     public SearchViewModel Search { get; }
+    public HistoryViewModel History { get; }
+    public StatisticsViewModel Statistics { get; }
+
+    // --- Navigation ---
+
+    public bool IsDashboardActive => Sidebar.ActiveNav == "dash";
+    public bool IsCalendarActive => Sidebar.ActiveNav == "cal";
+    public bool IsHistoryActive => Sidebar.ActiveNav == "hist";
+    public bool IsStatisticsActive => Sidebar.ActiveNav == "stats";
+
+    /// <summary>
+    /// Le panneau de saisie n'accompagne que les écrans où une journée est sélectionnée.
+    /// </summary>
+    /// <remarks>
+    /// Sur l'historique et les statistiques il n'aurait rien à montrer, et retiendrait
+    /// 380 points de large que le contenu utilise mieux.
+    /// </remarks>
+    public bool IsEntryPanelVisible => IsDashboardActive || IsCalendarActive;
     public DayEntryPanelViewModel DayEntryPanel { get; }
 
     // Exposes pour que la vue puisse lier le toast et la couche de dialogue.
@@ -65,6 +91,7 @@ public sealed partial class MainViewModel : ObservableObject
         AppPreferencesService preferencesService,
         WorkDayExportService exportService,
         SearchService searchService,
+        WorkStatisticsService statisticsService,
         IDialogService dialogService,
         IFileDialogService fileDialogService,
         INotificationService notificationService,
@@ -94,6 +121,28 @@ public sealed partial class MainViewModel : ObservableObject
 
         Search = new SearchViewModel(searchService);
         Search.DateSelected += async (_, date) => await GoToDateAsync(date);
+
+        History = new HistoryViewModel(exportService);
+        Statistics = new StatisticsViewModel(statisticsService);
+
+        // Les écrans chargent leurs données à la demande : ni l'historique complet ni
+        // les statistiques n'ont à être calculés tant qu'on reste sur le tableau de bord.
+        Sidebar.PropertyChanged += async (_, args) =>
+        {
+            if (args.PropertyName != nameof(SidebarViewModel.ActiveNav))
+                return;
+
+            OnPropertyChanged(nameof(IsDashboardActive));
+            OnPropertyChanged(nameof(IsCalendarActive));
+            OnPropertyChanged(nameof(IsHistoryActive));
+            OnPropertyChanged(nameof(IsStatisticsActive));
+            OnPropertyChanged(nameof(IsEntryPanelVisible));
+
+            if (IsHistoryActive)
+                await History.LoadAsync();
+            else if (IsStatisticsActive)
+                await Statistics.LoadAsync();
+        };
     }
 
     [RelayCommand]
@@ -211,6 +260,8 @@ public sealed partial class MainViewModel : ObservableObject
                 cell.IsSelected = true;
         }
 
+        ComputeMonthTotals(entries);
+
         var schedule = await _workScheduleService.GetAsync();
         var profile = await _userProfileService.GetAsync();
         var stats = await _workSummaryService.GetDashboardStatsAsync();
@@ -224,6 +275,28 @@ public sealed partial class MainViewModel : ObservableObject
         BalanceTrend.Update(evolution);
         Sidebar.UpdateWeekProgress(weekBreakdown);
         Sidebar.UpdateProfile(profile, schedule.TotalWeeklyDuration);
+    }
+
+    private void ComputeMonthTotals(IReadOnlyList<WorkDayCalendarEntry> entries)
+    {
+        var saisies = entries.Where(e => e.WorkDayId is not null).ToArray();
+
+        var travaille = saisies.Aggregate(TimeSpan.Zero, (total, e) => total + (e.WorkedDuration ?? TimeSpan.Zero));
+        // Le temps prévu ne compte que les journées saisies : additionner tout le mois
+        // afficherait un déficit énorme dès le premier jour, alors que rien ne manque.
+        var prevu = saisies.Aggregate(TimeSpan.Zero, (total, e) => total + e.ExpectedDuration);
+        var ecart = travaille - prevu;
+
+        MonthWorkedLabel = DurationFormatter.Format(travaille);
+        MonthExpectedLabel = DurationFormatter.Format(prevu);
+        MonthDeltaLabel = DurationFormatter.FormatSigned(ecart);
+        IsMonthDeltaPositive = ecart >= TimeSpan.Zero;
+        MonthDaysLabel = saisies.Length switch
+        {
+            0 => "Aucune journée saisie ce mois",
+            1 => "1 journée saisie",
+            _ => $"{saisies.Length} journées saisies",
+        };
     }
 
     /// <summary>Affiche une journée, en changeant de mois si elle n'est pas à l'écran.</summary>

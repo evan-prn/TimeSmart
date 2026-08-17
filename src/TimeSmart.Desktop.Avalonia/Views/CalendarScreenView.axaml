@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:TimeSmart.Desktop.Views"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.CalendarScreenView"
+             x:DataType="vm:MainViewModel">
+
+    <!-- Ecran Calendrier. Absent de la maquette. Il reprend la grille du tableau de bord,
+         a qui la pleine largeur profite, et lui ajoute le bilan du mois affiche : le
+         tableau de bord raisonne en solde courant, cet ecran en bilan du mois regarde. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.bilanLibelle">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.bilanValeur">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="-0.6" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+        <Style Selector="TextBlock.bilanEcart">
+            <Setter Property="Foreground" Value="{DynamicResource OwedDeltaBrush}" />
+        </Style>
+        <Style Selector="TextBlock.bilanEcart.positif">
+            <Setter Property="Foreground" Value="{DynamicResource PositiveStrongBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Margin="28,24,28,28">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="Calendrier" FontSize="27" FontWeight="Bold" LetterSpacing="-0.7" />
+                    <TextBlock Text="{Binding MonthDaysLabel}" FontSize="14.5" Margin="0,5,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                </StackPanel>
+
+                <Border Grid.Column="1" Classes="card" Padding="18,12" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="28">
+                        <StackPanel>
+                            <TextBlock Classes="bilanLibelle" Text="Travaillé" />
+                            <TextBlock Classes="bilanValeur" Text="{Binding MonthWorkedLabel}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="bilanLibelle" Text="Prévu" />
+                            <TextBlock Classes="bilanValeur" Text="{Binding MonthExpectedLabel}"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="bilanLibelle" Text="Écart du mois" />
+                            <TextBlock Classes="bilanValeur bilanEcart" Text="{Binding MonthDeltaLabel}"
+                                       Classes.positif="{Binding IsMonthDeltaPositive}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <views:CalendarView />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

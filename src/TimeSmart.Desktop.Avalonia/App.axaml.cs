@@ -197,6 +197,14 @@ public partial class App : global::Avalonia.Application
                     await Task.Delay(250);
                 }
 
+                // Bascule sur un autre écran. On passe par la commande de la barre
+                // latérale, donc par le chargement à la demande qu'elle déclenche.
+                if (CaptureHorsEcran.Valeur(desktopArgs, "--ecran") is { } ecran)
+                {
+                    modele.Sidebar.SetActiveNavCommand.Execute(ecran);
+                    await Task.Delay(300);
+                }
+
                 // Ouvre la palette de recherche sur une requête donnée. Comme pour la
                 // période, on passe par les propriétés que l'interface manipule, afin
                 // d'éprouver la recherche elle-même et pas seulement sa mise en page.

@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:TimeSmart.Desktop.Converters"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.StatisticsView"
+             x:DataType="vm:StatisticsViewModel">
+
+    <!-- Ecran Statistiques. Absent de la maquette. Il repond a des questions que le
+         tableau de bord ne traite pas : quelle est ma journee type, quel jour est le
+         plus charge, comment les mois se comparent. D'ou des moyennes et des
+         repartitions, la ou le tableau de bord montre des soldes courants. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.kpiLibelle">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        </Style>
+        <Style Selector="TextBlock.kpiValeur">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="-1" />
+            <Setter Property="Margin" Value="0,11,0,0" />
+        </Style>
+        <Style Selector="TextBlock.kpiLegende">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextCaptionBrush}" />
+        </Style>
+        <Style Selector="TextBlock.titreCarte">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.sousTitreCarte">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextCaptionBrush}" />
+        </Style>
+
+        <Style Selector="Border.barreMois">
+            <Setter Property="Background" Value="{DynamicResource ChartBarPositiveMutedBrush}" />
+        </Style>
+        <Style Selector="Border.barreMois.courant">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Margin="28,24,28,28">
+
+            <StackPanel>
+                <TextBlock Text="Statistiques" FontSize="27" FontWeight="Bold" LetterSpacing="-0.7" />
+                <TextBlock Text="Comment vos journées se déroulent, au-delà du solde courant."
+                           FontSize="14.5" Margin="0,5,0,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+
+            <Border Classes="card" Padding="28,34" IsVisible="{Binding IsEmpty}">
+                <TextBlock Text="Saisissez quelques journées pour voir apparaître vos statistiques."
+                           FontSize="13.5" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </Border>
+
+            <StackPanel Spacing="16" IsVisible="{Binding HasData}">
+
+                <!-- Quatre indicateurs -->
+                <Grid ColumnDefinitions="*,14,*,14,*,14,*">
+                    <Border Grid.Column="0" Classes="card" Padding="16,15,16,14">
+                        <StackPanel>
+                            <TextBlock Classes="kpiLibelle" Text="Total travaillé" />
+                            <TextBlock Classes="kpiValeur" Text="{Binding TotalWorkedLabel}" />
+                            <TextBlock Classes="kpiLegende" Text="{Binding RecordedDaysCaption}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card" Padding="16,15,16,14">
+                        <StackPanel>
+                            <TextBlock Classes="kpiLibelle" Text="Journée moyenne" />
+                            <TextBlock Classes="kpiValeur" Text="{Binding AverageDayLabel}" />
+                            <TextBlock Classes="kpiLegende" Text="Sur les journées réellement saisies" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="4" Classes="card" Padding="16,15,16,14">
+                        <StackPanel>
+                            <TextBlock Classes="kpiLibelle" Text="Semaine moyenne" />
+                            <TextBlock Classes="kpiValeur" Text="{Binding AverageWeekLabel}" />
+                            <TextBlock Classes="kpiLegende" Text="Sur les semaines où vous avez travaillé" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="6" Classes="card" Padding="16,15,16,14">
+                        <StackPanel>
+                            <TextBlock Classes="kpiLibelle" Text="Journée la plus longue" />
+                            <TextBlock Classes="kpiValeur" Text="{Binding LongestDayLabel}"
+                                       Foreground="{DynamicResource PositiveValueBrush}" />
+                            <TextBlock Classes="kpiLegende" Text="{Binding LongestDayCaption}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="380,14,*">
+
+                    <!-- Repartition par jour de semaine -->
+                    <Border Grid.Column="0" Classes="card" Padding="18,16,18,18">
+                        <StackPanel>
+                            <TextBlock Classes="titreCarte" Text="Par jour de semaine" />
+                            <TextBlock Classes="sousTitreCarte" Text="Durée moyenne d'une journée travaillée" />
+
+                            <ItemsControl ItemsSource="{Binding Weekdays}" Margin="0,14,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WeekdayBarViewModel">
+                                        <Grid ColumnDefinitions="76,*,56" Height="30">
+                                            <TextBlock Text="{Binding Label}" FontSize="12.5"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextBodyBrush}" />
+
+                                            <Border Grid.Column="1" Height="10" CornerRadius="5"
+                                                    VerticalAlignment="Center" ClipToBounds="True"
+                                                    Background="{DynamicResource GaugeTrackBrush}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="{Binding Percent, Converter={x:Static conv:PercentToStarConverter.Instance}}" />
+                                                        <ColumnDefinition Width="{Binding Percent, Converter={x:Static conv:PercentToStarConverter.Instance}, ConverterParameter=reste}" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" CornerRadius="5"
+                                                            Background="{DynamicResource BarOvertimeBrush}" />
+                                                </Grid>
+                                            </Border>
+
+                                            <TextBlock Grid.Column="2" Classes="mono" Text="{Binding ValueLabel}"
+                                                       FontSize="12.5" TextAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Totaux mensuels -->
+                    <Border Grid.Column="2" Classes="card" Padding="18,16,18,14">
+                        <StackPanel>
+                            <TextBlock Classes="titreCarte" Text="Total par mois" />
+                            <TextBlock Classes="sousTitreCarte" Text="Douze derniers mois" />
+
+                            <ItemsControl ItemsSource="{Binding Months}" Margin="0,16,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MonthBarViewModel">
+                                        <StackPanel Margin="4,0">
+                                            <!-- La barre n'occupe pas toute sa colonne : sur douze
+                                                 mois, une barre pleine largeur ressemble à un aplat
+                                                 plus qu'à une mesure. -->
+                                            <Panel Height="110">
+                                                <Border Classes="barreMois" VerticalAlignment="Bottom"
+                                                        HorizontalAlignment="Center" Width="26"
+                                                        Height="{Binding Height}" CornerRadius="5,5,2,2"
+                                                        Classes.courant="{Binding IsCurrentMonth}" />
+                                            </Panel>
+                                            <TextBlock Text="{Binding Label}" FontSize="10.5" Margin="0,8,0,0"
+                                                       TextAlignment="Center"
+                                                       Foreground="{DynamicResource TextFaintBrush}" />
+                                            <TextBlock Classes="mono" Text="{Binding ValueLabel}" FontSize="10"
+                                                       Margin="0,3,0,0" TextAlignment="Center"
+                                                       Foreground="{DynamicResource TextAxisBrush}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

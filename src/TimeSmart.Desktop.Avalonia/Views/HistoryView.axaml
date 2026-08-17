@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:TimeSmart.Desktop.ViewModels"
+             x:Class="TimeSmart.Desktop.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+
+    <!-- Ecran Historique. Absent de la maquette. Les journees sont groupees par mois :
+         sans cela, une liste de plusieurs centaines de lignes ne dirait rien, alors
+         qu'un total mensuel se compare d'un coup d'oeil au suivant. -->
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.colonne">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.74" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+        </Style>
+        <Style Selector="TextBlock.cellule">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBodyBrush}" />
+        </Style>
+        <Style Selector="TextBlock.valeur">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- L'ecart porte la couleur du statut, comme dans le calendrier. -->
+        <Style Selector="TextBlock.ecart">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.ecart.sup">
+            <Setter Property="Foreground" Value="{DynamicResource PositiveDeltaBrush}" />
+        </Style>
+        <Style Selector="TextBlock.ecart.deficit">
+            <Setter Property="Foreground" Value="{DynamicResource OwedDeltaBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.totalMois">
+            <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource OwedDeltaBrush}" />
+        </Style>
+        <Style Selector="TextBlock.totalMois.positif">
+            <Setter Property="Foreground" Value="{DynamicResource PositiveStrongBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" Margin="28,24,28,28">
+
+            <StackPanel>
+                <TextBlock Text="Historique" FontSize="27" FontWeight="Bold" LetterSpacing="-0.7" />
+                <TextBlock Text="Toutes vos journées saisies, de la plus récente à la plus ancienne."
+                           FontSize="14.5" Margin="0,5,0,0"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+            </StackPanel>
+
+            <Border Classes="card" Padding="28,34" IsVisible="{Binding IsEmpty}">
+                <TextBlock Text="Aucune journée saisie pour l'instant." FontSize="13.5"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Months}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HistoryMonthViewModel">
+                        <Border Classes="card" Padding="0" Margin="0,0,0,14">
+                            <StackPanel>
+
+                                <!-- En-tete du mois -->
+                                <Border Padding="18,14" BorderThickness="0,0,0,1"
+                                        BorderBrush="{DynamicResource DividerBrush}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding MonthLabel}" FontSize="15"
+                                                       FontWeight="SemiBold" LetterSpacing="-0.3" />
+                                            <TextBlock Text="{Binding SummaryLabel}" FontSize="11.5"
+                                                       Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource TextCaptionBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="totalMois"
+                                                   Text="{Binding DeltaLabel}"
+                                                   Classes.positif="{Binding IsDeltaPositive}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- En-tetes de colonnes -->
+                                <Grid ColumnDefinitions="70,120,70,80,80,*" Margin="18,10,18,6">
+                                    <TextBlock Classes="colonne" Text="JOUR" />
+                                    <TextBlock Grid.Column="1" Classes="colonne" Text="HORAIRES" />
+                                    <TextBlock Grid.Column="2" Classes="colonne" Text="PAUSE" />
+                                    <TextBlock Grid.Column="3" Classes="colonne" Text="TRAVAILLÉ" />
+                                    <TextBlock Grid.Column="4" Classes="colonne" Text="ÉCART" />
+                                    <TextBlock Grid.Column="5" Classes="colonne" Text="NOTE" />
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding Rows}" Margin="0,0,0,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HistoryRowViewModel">
+                                            <Grid ColumnDefinitions="70,120,70,80,80,*" Height="34"
+                                                  Margin="18,0">
+                                                <StackPanel Orientation="Horizontal" Spacing="6"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Classes="valeur" Text="{Binding DayLabel}"
+                                                               FontWeight="Medium" />
+                                                    <TextBlock Classes="cellule" Text="{Binding WeekdayLabel}"
+                                                               Foreground="{DynamicResource TextFaintBrush}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Classes="valeur"
+                                                           Text="{Binding HoursLabel}"
+                                                           Foreground="{DynamicResource TextBodyBrush}" />
+                                                <TextBlock Grid.Column="2" Classes="valeur"
+                                                           Text="{Binding BreakLabel}"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                <TextBlock Grid.Column="3" Classes="valeur"
+                                                           Text="{Binding WorkedLabel}" FontWeight="Medium" />
+                                                <TextBlock Grid.Column="4" Classes="valeur ecart"
+                                                           Text="{Binding DeltaLabel}"
+                                                           Classes.sup="{Binding IsOvertime}"
+                                                           Classes.deficit="{Binding IsDeficit}" />
+                                                <TextBlock Grid.Column="5" Classes="cellule"
+                                                           Text="{Binding Note}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource TextCaptionBrush}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

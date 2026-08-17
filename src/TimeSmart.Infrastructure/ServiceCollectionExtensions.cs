@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AppPreferencesService>();
         services.AddScoped<WorkDayExportService>();
         services.AddScoped<SearchService>();
+        services.AddScoped<WorkStatisticsService>();
         return services;
     }
 }
